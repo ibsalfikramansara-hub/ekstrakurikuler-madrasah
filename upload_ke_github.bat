@@ -45,6 +45,11 @@ if not exist ".git" (
     echo [OK] Repositori Git lokal sudah aktif.
 )
 
+git config user.name >nul 2>&1
+if errorlevel 1 git config user.name "Madrasah Developer"
+git config user.email >nul 2>&1
+if errorlevel 1 git config user.email "dev@madrasah.local"
+
 :: ----------------------------------------------------------------------------
 :: [3/5] Periksa Remote GitHub (origin)
 :: ----------------------------------------------------------------------------
