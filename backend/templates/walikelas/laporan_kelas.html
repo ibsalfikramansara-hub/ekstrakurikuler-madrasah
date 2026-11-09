@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Laporan Kelas{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+  <a href="{{ url_for('walikelas.dashboard') }}" class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
+    <i class="fa fa-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="bg-white rounded-3xl shadow-elegant p-6 border border-gray-100">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">Laporan Ekstrakurikuler Kelas {{ kelas.name if kelas else '-' }}</h2>
+
+    {% if laporan %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead>
+          <tr class="border-b border-gray-100">
+            <th class="pb-3 text-gray-500 font-medium">NIS</th>
+            <th class="pb-3 text-gray-500 font-medium">Nama Siswa</th>
+            <th class="pb-3 text-gray-500 font-medium">Ekskul Diikuti</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          {% for item in laporan %}
+          <tr>
+            <td class="py-3 text-gray-800">{{ item.nis }}</td>
+            <td class="py-3 text-gray-800 font-medium">{{ item.name }}</td>
+            <td class="py-3 text-gray-800">{{ item.ekskul|join(', ') or '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="mt-6 flex justify-end gap-3">
+      <a href="{{ url_for('walikelas.unduh_laporan', format='excel') }}" class="bg-emerald-600 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-emerald-700 transition shadow-sm inline-flex items-center">
+        <i class="fa fa-file-excel mr-2"></i> Unduh Excel (.xlsx)
+      </a>
+      <button onclick="window.print()" class="bg-teal-600 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-teal-700 transition shadow-sm inline-flex items-center">
+        <i class="fa fa-print mr-2"></i> Cetak Laporan
+      </button>
+    </div>
+    {% else %}
+    <div class="text-center py-12">
+      <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-2xl mx-auto mb-4">📋</div>
+      <p class="text-gray-500">Belum ada data laporan kelas.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

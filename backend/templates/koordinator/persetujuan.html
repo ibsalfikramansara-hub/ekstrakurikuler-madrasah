@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Persetujuan Pendaftaran{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+  <a href="{{ url_for('koordinator.dashboard') }}" class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
+    <i class="fa fa-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="bg-white rounded-3xl shadow-elegant p-6 border border-gray-100">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">Persetujuan Pendaftaran Ekskul</h2>
+
+    {% if pendaftaran %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead>
+          <tr class="border-b border-gray-100">
+            <th class="pb-3 text-gray-500 font-medium">Siswa</th>
+            <th class="pb-3 text-gray-500 font-medium">NIS</th>
+            <th class="pb-3 text-gray-500 font-medium">Ekskul</th>
+            <th class="pb-3 text-gray-500 font-medium">Tanggal Daftar</th>
+            <th class="pb-3 text-gray-500 font-medium text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          {% for reg, student, ekskul in pendaftaran %}
+          <tr class="hover:bg-gray-50 transition">
+            <td class="py-3 text-gray-800 font-medium">{{ student.name }}</td>
+            <td class="py-3 text-gray-800">{{ student.nis }}</td>
+            <td class="py-3 text-gray-800">{{ ekskul.name }}</td>
+            <td class="py-3 text-gray-800">{{ reg.registered_at.strftime('%d/%m/%Y') }}</td>
+            <td class="py-3 text-center">
+              <form method="POST" action="{{ url_for('koordinator.proses_persetujuan', reg_id=reg.id, action='setujui') }}" class="inline-block mr-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="bg-teal-600 text-white px-3 py-1.5 rounded text-xs font-semibold hover:bg-teal-700 transition" onclick="return confirm('Setujui pendaftaran ini?')">Setujui</button>
+              </form>
+              <form method="POST" action="{{ url_for('koordinator.proses_persetujuan', reg_id=reg.id, action='tolak') }}" class="inline-block">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="bg-red-600 text-white px-3 py-1.5 rounded text-xs font-semibold hover:bg-red-700 transition" onclick="return confirm('Tolak pendaftaran ini?')">Tolak</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-12">
+      <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-2xl mx-auto mb-4">✅</div>
+      <p class="text-gray-500">Tidak ada pendaftaran yang menunggu persetujuan.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

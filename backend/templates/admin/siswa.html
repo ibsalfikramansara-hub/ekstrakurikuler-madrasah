@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Manajemen Data Siswa{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+  <a href="{{ url_for('admin.dashboard') }}" class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
+    <i class="fa fa-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="bg-white rounded-3xl shadow-xl p-6 sm:p-8 border border-slate-100">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-6 border-b border-slate-100">
+      <div>
+        <div class="flex items-center gap-3">
+          <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Data Siswa Madrasah</h2>
+          <span class="px-3 py-1 rounded-full bg-teal-50 text-teal-700 font-bold text-xs border border-teal-100">
+            Total: {{ siswa_list|length }} Siswa
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">Kelola data induk siswa, kelas, NIS, dan akun terkait.</p>
+      </div>
+      <div>
+        <a href="{{ url_for('admin.tambah_siswa') }}" class="inline-flex items-center gap-2 bg-gradient-to-r from-teal-700 to-teal-800 hover:from-teal-800 hover:to-teal-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-md shadow-teal-700/20 active:scale-95 transition">
+          <i class="fa-solid fa-user-plus text-xs"></i>
+          <span>Tambah Siswa</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="mb-5 relative">
+      <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+        <i class="fa-solid fa-magnifying-glass text-xs"></i>
+      </span>
+      <input type="text" id="studentSearch" onkeyup="filterStudents()" placeholder="Cari siswa berdasarkan nama, NIS, atau kelas..."
+             class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 transition">
+    </div>
+
+    <div class="overflow-x-auto rounded-2xl border border-slate-100">
+      <table class="w-full text-left text-sm" id="studentTable">
+        <thead class="bg-slate-50/80 text-slate-600 font-semibold text-xs uppercase tracking-wider border-b border-slate-100">
+          <tr>
+            <th class="py-3.5 px-4">NIS</th>
+            <th class="py-3.5 px-4">Nama Lengkap</th>
+            <th class="py-3.5 px-4">Kelas</th>
+            <th class="py-3.5 px-4">Akun Login</th>
+            <th class="py-3.5 px-4 text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 font-normal">
+          {% for siswa, kelas in siswa_list %}
+          <tr class="student-row hover:bg-slate-50/70 transition" data-info="{{ siswa.nis|lower }} {{ siswa.name|lower }} {{ kelas.name|lower if kelas else '' }} {{ siswa.user.username|lower if siswa.user else '' }}">
+            <td class="py-3.5 px-4 font-semibold text-slate-900">{{ siswa.nis }}</td>
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-slate-900">{{ siswa.name }}</div>
+              {% if siswa.nisn %}<div class="text-[11px] text-slate-400">NISN: {{ siswa.nisn }}</div>{% endif %}
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">
+                {{ kelas.name if kelas else 'Belum Ada' }}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-slate-700">
+              {% if siswa.user %}
+                <span class="inline-flex items-center gap-1.5 text-xs text-slate-600 bg-slate-50 border border-slate-200 px-2 py-1 rounded-md">
+                  <i class="fa-solid fa-user text-slate-400 text-[10px]"></i>
+                  {{ siswa.user.username }}
+                </span>
+              {% else %}
+                <span class="text-xs text-slate-400 italic">Belum dibuat</span>
+              {% endif %}
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <div class="inline-flex items-center gap-2">
+                <a href="{{ url_for('admin.edit_siswa', student_id=siswa.id) }}"
+                   class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-700 transition flex items-center gap-1">
+                  <i class="fa-solid fa-pen-to-square text-[11px]"></i> Edit
+                </a>
+                {% if siswa.user and siswa.user.is_active %}
+                <form method="POST" action="{{ url_for('admin.nonaktifkan_siswa', student_id=siswa.id) }}" class="inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 transition flex items-center gap-1 cursor-pointer" onclick="return confirm('Nonaktifkan akun siswa ini?')">
+                    <i class="fa-solid fa-user-slash text-[11px]"></i> Nonaktifkan
+                  </button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <script>
+      function filterStudents() {
+        const val = document.getElementById('studentSearch').value.toLowerCase().trim();
+        const rows = document.querySelectorAll('.student-row');
+        rows.forEach(r => {
+          const info = r.getAttribute('data-info') || '';
+          r.style.display = (val === '' || info.includes(val)) ? '' : 'none';
+        });
+      }
+    </script>
+
+    {% if siswa_list|length == 0 %}
+    <div class="text-center py-12">
+      <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-2xl mx-auto mb-4">👨‍🎓</div>
+      <p class="text-gray-500">Belum ada data siswa.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

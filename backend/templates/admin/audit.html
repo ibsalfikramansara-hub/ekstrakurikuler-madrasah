@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Audit Trail{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+  <a href="{{ url_for('admin.dashboard') }}" class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
+    <i class="fa fa-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="bg-white rounded-3xl shadow-elegant p-6 border border-gray-100">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">Audit Trail (Log Aktivitas)</h2>
+    <p class="text-gray-500 text-sm mb-6">Setiap tindakan absensi, materi, capaian, dan pengaturan dicatat untuk akuntabilitas.</p>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead>
+          <tr class="border-b border-gray-100">
+            <th class="pb-3 text-gray-500 font-medium">Waktu</th>
+            <th class="pb-3 text-gray-500 font-medium">User</th>
+            <th class="pb-3 text-gray-500 font-medium">Aksi</th>
+            <th class="pb-3 text-gray-500 font-medium">Tabel</th>
+            <th class="pb-3 text-gray-500 font-medium">Record ID</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          {% for log in logs %}
+          <tr class="hover:bg-gray-50 transition">
+            <td class="py-3 text-gray-800 text-sm">{{ log.created_at.strftime('%d/%m/%Y %H:%M') if log.created_at else '-' }}</td>
+            <td class="py-3 text-gray-800">{{ log.user.username if log.user else 'Sistem' }}</td>
+            <td class="py-3 text-gray-800 font-medium">{{ log.action }}</td>
+            <td class="py-3 text-gray-800">{{ log.table_name }}</td>
+            <td class="py-3 text-gray-800 text-center">{{ log.record_id or '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if logs|length == 0 %}
+    <div class="text-center py-12">
+      <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-2xl mx-auto mb-4">📋</div>
+      <p class="text-gray-500">Belum ada log aktivitas.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

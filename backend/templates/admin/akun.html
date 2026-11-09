@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+{% block title %}Manajemen Akun Pengguna{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+  <a href="{{ url_for('admin.dashboard') }}" class="inline-flex items-center gap-2 text-teal-700 hover:text-teal-900 text-sm font-semibold transition py-1.5 px-3 rounded-lg hover:bg-teal-50">
+    <i class="fa-solid fa-arrow-left"></i> Kembali ke Dashboard
+  </a>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="bg-white rounded-3xl shadow-xl p-6 sm:p-8 border border-slate-100">
+
+    <!-- Header Section with Add Button -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-6 border-b border-slate-100">
+      <div>
+        <div class="flex items-center gap-3">
+          <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Manajemen Akun Pengguna</h2>
+          <span class="px-3 py-1 rounded-full bg-teal-50 text-teal-700 font-bold text-xs border border-teal-100">
+            Total: {{ users|length }} Akun
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">Kelola data login, hak akses (role), status, dan kata sandi pengguna sistem.</p>
+      </div>
+
+      <!-- Action Button -->
+      <div>
+        <button type="button" onclick="openAddModal()"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-700 to-teal-800 hover:from-teal-800 hover:to-teal-900 text-white font-bold text-sm shadow-md shadow-teal-700/20 active:scale-95 transition cursor-pointer">
+          <i class="fa-solid fa-user-plus text-xs"></i>
+          <span>Tambah Akun Baru</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-6">
+      <div class="sm:col-span-8 relative">
+        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+          <i class="fa-solid fa-magnifying-glass text-xs"></i>
+        </span>
+        <input type="text" id="searchInput" onkeyup="filterUsers()" placeholder="Cari berdasarkan nama pengguna (username)..."
+               class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 transition">
+      </div>
+      <div class="sm:col-span-4 relative">
+        <select id="roleFilter" onchange="filterUsers()"
+                class="w-full pl-3.5 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 transition appearance-none cursor-pointer">
+          <option value="all">Semua Peran (Role)</option>
+          <option value="admin">Admin / TU</option>
+          <option value="siswa">Siswa</option>
+          <option value="pembina">Pembina / Pelatih</option>
+          <option value="koordinator">Koordinator</option>
+          <option value="wali">Wali Kelas</option>
+          <option value="kepala">Kepala Madrasah</option>
+          <option value="orangtua">Orang Tua / Wali Murid</option>
+        </select>
+        <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
+          <i class="fa-solid fa-chevron-down text-xs"></i>
+        </span>
+      </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="overflow-x-auto rounded-2xl border border-slate-100">
+      <table class="w-full text-left text-sm" id="usersTable">
+        <thead class="bg-slate-50/80 text-slate-600 font-semibold text-xs uppercase tracking-wider border-b border-slate-100">
+          <tr>
+            <th class="py-3.5 px-4">Username</th>
+            <th class="py-3.5 px-4">Peran (Role)</th>
+            <th class="py-3.5 px-4 text-center">Status</th>
+            <th class="py-3.5 px-4 text-center">Aksi & Keamanan</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 font-normal">
+          {% for u in users %}
+          <tr class="user-row hover:bg-slate-50/70 transition" data-username="{{ u.username|lower }}" data-role="{{ u.role|lower }}">
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold {% if u.role == 'admin' %}bg-purple-100 text-purple-700{% elif u.role == 'kepala' %}bg-indigo-100 text-indigo-700{% elif u.role == 'koordinator' %}bg-teal-100 text-teal-700{% elif u.role == 'pembina' %}bg-blue-100 text-blue-700{% elif u.role == 'wali' %}bg-amber-100 text-amber-700{% elif u.role == 'orangtua' %}bg-rose-100 text-rose-700{% else %}bg-emerald-100 text-emerald-700{% endif %}">
+                  {{ u.username[0]|upper }}
+                </div>
+                <div>
+                  <div class="font-bold text-slate-900">{{ u.username }}</div>
+                  {% if u.student %}
+                    <div class="text-[11px] text-slate-400">{{ u.student.name }} (NIS: {{ u.student.nis }})</div>
+                  {% endif %}
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider {% if u.role == 'admin' %}bg-purple-50 text-purple-700 border border-purple-200/60{% elif u.role == 'kepala' %}bg-indigo-50 text-indigo-700 border border-indigo-200/60{% elif u.role == 'koordinator' %}bg-teal-50 text-teal-700 border border-teal-200/60{% elif u.role == 'pembina' %}bg-blue-50 text-blue-700 border border-blue-200/60{% elif u.role == 'wali' %}bg-amber-50 text-amber-700 border border-amber-200/60{% elif u.role == 'orangtua' %}bg-rose-50 text-rose-700 border border-rose-200/60{% else %}bg-emerald-50 text-emerald-700 border border-emerald-200/60{% endif %}">
+                <span class="w-1.5 h-1.5 rounded-full {% if u.role == 'admin' %}bg-purple-500{% elif u.role == 'kepala' %}bg-indigo-500{% elif u.role == 'koordinator' %}bg-teal-500{% elif u.role == 'pembina' %}bg-blue-500{% elif u.role == 'wali' %}bg-amber-500{% elif u.role == 'orangtua' %}bg-rose-500{% else %}bg-emerald-500{% endif %}"></span>
+                {{ u.role }}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold {% if u.is_active %}bg-emerald-50 text-emerald-700 border border-emerald-200{% else %}bg-rose-50 text-rose-700 border border-rose-200{% endif %}">
+                <i class="fa-solid fa-{% if u.is_active %}circle-check{% else %}circle-xmark{% endif %} text-[10px]"></i>
+                {{ 'Aktif' if u.is_active else 'Nonaktif' }}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <div class="inline-flex items-center gap-2">
+                {% if u.id != user.id %}
+                  <!-- Reset Password Button -->
+                  <button type="button" onclick="openResetModal('{{ u.id }}', '{{ u.username }}')"
+                          title="Reset Kata Sandi"
+                          class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-key text-[11px] text-amber-600"></i>
+                    <span>Reset</span>
+                  </button>
+
+                  <!-- Toggle Active Status -->
+                  {% if u.is_active %}
+                  <form method="POST" action="{{ url_for('admin.nonaktifkan_akun', user_id=u.id) }}" class="inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" onclick="return confirm('Nonaktifkan akun {{ u.username }}? Pengguna tidak akan bisa login.')"
+                            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 transition flex items-center gap-1 cursor-pointer">
+                      <i class="fa-solid fa-ban text-[11px]"></i>
+                      <span>Nonaktifkan</span>
+                    </button>
+                  </form>
+                  {% else %}
+                  <form method="POST" action="{{ url_for('admin.aktifkan_akun', user_id=u.id) }}" class="inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit"
+                            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition flex items-center gap-1 cursor-pointer">
+                      <i class="fa-solid fa-check text-[11px]"></i>
+                      <span>Aktifkan</span>
+                    </button>
+                  </form>
+                  {% endif %}
+                {% else %}
+                  <span class="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-xs font-semibold">
+                    <i class="fa-solid fa-user-shield mr-1"></i> Akun Anda
+                  </span>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div id="noMatchMessage" class="hidden text-center py-10">
+      <div class="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center text-slate-400 text-lg mx-auto mb-2">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </div>
+      <p class="text-sm text-slate-500">Tidak ada akun yang sesuai dengan pencarian atau filter.</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL: TAMBAH AKUN BARU                                                  -->
+<!-- ========================================================================= -->
+<div id="addAccountModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 hidden">
+  <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 relative border border-slate-100 animate-in fade-in zoom-in duration-150">
+    <!-- Close Button -->
+    <button type="button" onclick="closeAddModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 transition">
+      <i class="fa-solid fa-xmark text-lg"></i>
+    </button>
+
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center text-xl shadow-inner">
+        <i class="fa-solid fa-user-plus"></i>
+      </div>
+      <div>
+        <h3 class="text-xl font-bold text-slate-900">Tambah Akun Baru</h3>
+        <p class="text-xs text-slate-500">Buat akun untuk akses sistem madrasah</p>
+      </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('admin.tambah_akun') }}" class="space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <!-- Role Selection -->
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Peran / Role Pengguna</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <i class="fa-solid fa-id-badge text-sm"></i>
+          </span>
+          <select name="role" id="newRoleSelect" required onchange="handleNewRoleChange(this.value)"
+                  class="w-full pl-10 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 transition appearance-none cursor-pointer">
+            <option value="" disabled selected>-- Pilih Peran / Role --</option>
+            <option value="siswa">🎓 Siswa</option>
+            <option value="pembina">👨‍🏫 Pembina / Pelatih</option>
+            <option value="koordinator">📋 Koordinator Ekstrakurikuler</option>
+            <option value="wali">👔 Wali Kelas</option>
+            <option value="admin">🏛️ Admin / Tata Usaha</option>
+            <option value="kepala">🏅 Kepala Madrasah</option>
+            <option value="orangtua">👨‍👩‍👧 Orang Tua / Wali Murid</option>
+          </select>
+          <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
+            <i class="fa-solid fa-chevron-down text-xs"></i>
+          </span>
+        </div>
+      </div>
+
+      <!-- Username -->
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username (ID Login)</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <i class="fa-solid fa-user text-sm"></i>
+          </span>
+          <input type="text" name="username" required placeholder="Contoh: pembina_robotik, ahmad, dsb."
+                 class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 transition">
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <i class="fa-solid fa-lock text-sm"></i>
+          </span>
+          <input type="text" name="password" required value="madrasah123"
+                 class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 transition">
+        </div>
+        <p class="text-[11px] text-slate-400 mt-1">Default sandi awal: <code>madrasah123</code> (bisa diganti).</p>
+      </div>
+
+      <!-- Optional fields for Siswa -->
+      <div id="studentExtraFields" class="hidden space-y-3 pt-2 border-t border-slate-100">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Lengkap Siswa (Opsional)</label>
+          <input type="text" name="nama_lengkap" placeholder="Nama lengkap siswa"
+                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 transition">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">NIS (Opsional)</label>
+          <input type="text" name="nis" placeholder="Nomor Induk Siswa"
+                 class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 transition">
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
+        <button type="button" onclick="closeAddModal()"
+                class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition cursor-pointer">
+          Batal
+        </button>
+        <button type="submit"
+                class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-700 to-teal-800 hover:from-teal-800 hover:to-teal-900 text-white font-bold text-sm shadow-md shadow-teal-700/20 active:scale-95 transition cursor-pointer">
+          Simpan Akun
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL: RESET KATA SANDI                                                  -->
+<!-- ========================================================================= -->
+<div id="resetPasswordModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 hidden">
+  <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 relative border border-slate-100 animate-in fade-in zoom-in duration-150">
+    <button type="button" onclick="closeResetModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 transition">
+      <i class="fa-solid fa-xmark text-lg"></i>
+    </button>
+
+    <div class="flex items-center gap-3 mb-5">
+      <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-inner">
+        <i class="fa-solid fa-key"></i>
+      </div>
+      <div>
+        <h3 class="text-xl font-bold text-slate-900">Reset Kata Sandi</h3>
+        <p class="text-xs text-slate-500">Akun: <span id="resetModalUsername" class="font-bold text-slate-800"></span></p>
+      </div>
+    </div>
+
+    <form id="resetPasswordForm" method="POST" action="" class="space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi Baru</label>
+        <input type="text" name="new_password" required placeholder="Masukkan kata sandi baru (min 4 karakter)"
+               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 transition">
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+        <button type="button" onclick="closeResetModal()"
+                class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition cursor-pointer">
+          Batal
+        </button>
+        <button type="submit"
+                class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow-md shadow-amber-600/20 active:scale-95 transition cursor-pointer">
+          Perbarui Sandi
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function openAddModal() {
+    document.getElementById('addAccountModal').classList.remove('hidden');
+  }
+
+  function closeAddModal() {
+    document.getElementById('addAccountModal').classList.add('hidden');
+  }
+
+  function handleNewRoleChange(role) {
+    const extraFields = document.getElementById('studentExtraFields');
+    if (role === 'siswa') {
+      extraFields.classList.remove('hidden');
+    } else {
+      extraFields.classList.add('hidden');
+    }
+  }
+
+  function openResetModal(userId, username) {
+    document.getElementById('resetModalUsername').textContent = username;
+    document.getElementById('resetPasswordForm').action = "/admin/akun/" + userId + "/reset-password";
+    document.getElementById('resetPasswordModal').classList.remove('hidden');
+  }
+
+  function closeResetModal() {
+    document.getElementById('resetPasswordModal').classList.add('hidden');
+  }
+
+  // Filter and Instant Search function
+  function filterUsers() {
+    const searchVal = document.getElementById('searchInput').value.toLowerCase().trim();
+    const roleVal = document.getElementById('roleFilter').value.toLowerCase();
+    const rows = document.querySelectorAll('.user-row');
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+      const uName = row.getAttribute('data-username') || '';
+      const uRole = row.getAttribute('data-role') || '';
+
+      const matchSearch = searchVal === '' || uName.includes(searchVal);
+      const matchRole = roleVal === 'all' || uRole === roleVal;
+
+      if (matchSearch && matchRole) {
+        row.style.display = '';
+        visibleCount++;
+      } else {
+        row.style.display = 'none';
+      }
+    });
+
+    const noMatch = document.getElementById('noMatchMessage');
+    if (visibleCount === 0) {
+      noMatch.classList.remove('hidden');
+    } else {
+      noMatch.classList.add('hidden');
+    }
+  }
+
+  // Close modals when clicking backdrop
+  window.addEventListener('click', function(e) {
+    const addM = document.getElementById('addAccountModal');
+    const resetM = document.getElementById('resetPasswordModal');
+    if (e.target === addM) closeAddModal();
+    if (e.target === resetM) closeResetModal();
+  });
+
+  // Close on ESC key
+  window.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeAddModal();
+      closeResetModal();
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Daftar Ekskul{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+  <a href="{{ url_for('dashboard_by_role', role=user.role) }}" class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
+    <i class="fa fa-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="card-timbul p-6 sm:p-8 mb-8">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-6 border-b border-slate-100">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Daftar Ekstrakurikuler</h2>
+        <p class="text-teal-700 font-medium text-sm mt-1">Pilih kegiatan ekskul yang diminati untuk pengembangan bakat dan minat santri.</p>
+      </div>
+      {% if user.role == 'siswa' %}
+      <a href="{{ url_for('siswa.jadwal') }}" class="inline-flex items-center gap-2 bg-gradient-to-r from-teal-700 to-teal-800 hover:from-teal-800 hover:to-teal-900 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-teal-700/20 active:scale-95 transition">
+        <i class="fa-solid fa-calendar-days text-xs"></i>
+        <span>Jadwal Saya &rarr;</span>
+      </a>
+      {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for ekskul in ekskul_list %}
+      <div class="card-timbul p-6 flex flex-col justify-between">
+        <div class="flex justify-between items-start mb-4">
+          <div>
+            <h3 class="font-bold text-gray-900 text-lg">{{ ekskul.name }}</h3>
+            <p class="text-gray-500 text-sm">{{ ekskul.category or 'Umum' }}</p>
+          </div>
+          <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-xl {% if ekskul.current_count() >= ekskul.quota %}bg-red-100 text-red-600{% else %}bg-teal-100 text-teal-600{% endif %}">
+            {% if ekskul.current_count() >= ekskul.quota %}⏸️{% else %}✅{% endif %}
+          </span>
+        </div>
+        <p class="text-gray-600 text-sm mb-4 line-clamp-2">{{ ekskul.description or 'Tidak ada deskripsi.' }}</p>
+        <div class="space-y-2 mb-6">
+          <div class="flex justify-between text-xs text-gray-500">
+            <span>Kuota</span>
+            <span class="font-medium">{{ ekskul.current_count() }}/{{ ekskul.quota }}</span>
+          </div>
+          <div class="flex justify-between text-xs text-gray-500">
+            <span>Pembina</span>
+            <span class="font-medium">{{ ekskul.supervisor.username if ekskul.supervisor else '- Belum ditetapkan -' }}</span>
+          </div>
+        </div>
+        {% if user.role == 'siswa' and siswa %}
+        {% set status = reg_status.get(ekskul.id) %}
+        {% if status == 'approved' %}
+        <div class="space-y-2">
+          <div class="w-full bg-green-100 text-green-700 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
+            <i class="fa fa-check"></i> Terdaftar
+          </div>
+          <button onclick="batalkanEkskul({{ ekskul.id }})" class="w-full text-red-500 hover:text-red-700 text-xs font-medium py-1 transition text-center">
+            Batalkan Pendaftaran
+          </button>
+        </div>
+        {% elif status == 'pending' %}
+        <div class="space-y-2">
+          <div class="w-full bg-amber-100 text-amber-700 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
+            <i class="fa fa-clock"></i> Menunggu Persetujuan
+          </div>
+          <button onclick="batalkanEkskul({{ ekskul.id }})" class="w-full text-red-500 hover:text-red-700 text-xs font-medium py-1 transition text-center">
+            Batalkan Pendaftaran
+          </button>
+        </div>
+        {% elif status == 'rejected' %}
+        <div class="space-y-2">
+          <div class="w-full bg-red-100 text-red-700 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
+            <i class="fa fa-times"></i> Ditolak
+          </div>
+          <button onclick="daftarEkskul({{ ekskul.id }})" class="w-full bg-teal-600 text-white py-2 rounded-xl text-xs font-semibold hover:bg-teal-700 transition">
+            Daftar Ulang
+          </button>
+        </div>
+        {% elif status == 'waiting_list' %}
+        <div class="space-y-2">
+          <div class="w-full bg-blue-100 text-blue-700 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
+            <i class="fa fa-list"></i> Waiting List
+          </div>
+          <button onclick="batalkanEkskul({{ ekskul.id }})" class="w-full text-red-500 hover:text-red-700 text-xs font-medium py-1 transition text-center">
+            Batalkan
+          </button>
+        </div>
+        {% else %}
+        <button onclick="daftarEkskul({{ ekskul.id }})" class="w-full bg-teal-600 text-white py-3 rounded-xl text-sm font-semibold hover:bg-teal-700 transition shadow-sm flex items-center justify-center gap-2">
+          <i class="fa fa-plus"></i> Daftar
+        </button>
+        {% endif %}
+        {% elif user.role != 'siswa' %}
+        <div class="w-full bg-gray-100 text-gray-600 py-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2">
+          <i class="fa fa-eye"></i> Info Kuota
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+<script>
+const csrfToken = "{{ csrf_token() }}";
+
+function showToast(message, type = "success") {
+  const container = document.getElementById("toast-container");
+  const toast = document.createElement("div");
+  const bg = type === "success" ? "bg-teal-600" : "bg-red-600";
+  const icon = type === "success" ? "fa-check-circle" : "fa-exclamation-circle";
+  
+  toast.className = `${bg} text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium transform transition-all duration-300 translate-y-[-20px] opacity-0 pointer-events-auto`;
+  toast.innerHTML = `<i class="fa ${icon} text-lg"></i> <span>${message}</span>`;
+  container.appendChild(toast);
+
+  requestAnimationFrame(() => {
+    toast.classList.remove("translate-y-[-20px]", "opacity-0");
+    toast.classList.add("translate-y-0", "opacity-100");
+  });
+
+  setTimeout(() => {
+    toast.classList.remove("opacity-100");
+    toast.classList.add("opacity-0", "translate-y-[-20px]");
+    setTimeout(() => toast.remove(), 300);
+  }, 2500);
+}
+
+function daftarEkskul(ekskulId) {
+  fetch(`/siswa/ekskul/${ekskulId}/daftar`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRFToken": csrfToken
+    }
+  })
+  .then(r => r.json())
+  .then(data => {
+    showToast(data.message, data.success ? "success" : "error");
+    if (data.success) {
+      setTimeout(() => location.reload(), 1200);
+    }
+  })
+  .catch(err => {
+    showToast("Terjadi kesalahan sistem saat mendaftar.", "error");
+  });
+}
+
+function batalkanEkskul(ekskulId) {
+  if (!confirm("Apakah Anda yakin ingin membatalkan pendaftaran ekskul ini?")) return;
+  fetch(`/siswa/ekskul/${ekskulId}/batalkan`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRFToken": csrfToken
+    }
+  })
+  .then(r => r.json())
+  .then(data => {
+    showToast(data.message, data.success ? "success" : "error");
+    if (data.success) {
+      setTimeout(() => location.reload(), 1200);
+    }
+  })
+  .catch(err => {
+    showToast("Terjadi kesalahan sistem saat membatalkan pendaftaran.", "error");
+  });
+}
+</script>
+{% endblock %}

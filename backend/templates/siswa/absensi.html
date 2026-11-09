@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Absensi{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+  <a href="{{ url_for('dashboard_by_role', role=user.role) }}" class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
+    <i class="fa fa-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="bg-white rounded-3xl shadow-elegant p-6 border border-gray-100">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">Riwayat Absensi</h2>
+
+    {% if attendances %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead>
+          <tr class="border-b border-gray-100">
+            <th class="pb-3 text-gray-500 font-medium">Tanggal</th>
+            <th class="pb-3 text-gray-500 font-medium">Ekskul</th>
+            <th class="pb-3 text-gray-500 font-medium">Status</th>
+            <th class="pb-3 text-gray-500 font-medium">Catatan</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          {% for att, sesi, ekskul in attendances %}
+          <tr class="hover:bg-gray-50 transition">
+            <td class="py-3 text-gray-800">{{ sesi.date.strftime('%d/%m/%Y') if sesi.date else '-' }}</td>
+            <td class="py-3 text-gray-800 font-medium">{{ ekskul.name }}</td>
+            <td class="py-3">
+              <span class="px-2 py-1 rounded text-xs font-semibold {% if att.status == 'hadir' %}bg-green-100 text-green-700{% elif att.status == 'alpa' %}bg-red-100 text-red-700{% elif att.status == 'sakit' %}bg-amber-100 text-amber-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+                {{ att.status|upper }}
+              </span>
+            </td>
+            <td class="py-3 text-gray-800">{{ att.notes or '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-12">
+      <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-2xl mx-auto mb-4">✅</div>
+      <p class="text-gray-500">Belum ada data absensi.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

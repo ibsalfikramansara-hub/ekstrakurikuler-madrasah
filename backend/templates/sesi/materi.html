@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Input Materi - Sesi {{ sesi.id }}{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+  <a href="{{ url_for('pembina.daftar_sesi', ekskul_id=ekskul.id) }}" class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
+    <i class="fa fa-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="bg-white rounded-3xl shadow-elegant p-6 border border-gray-100">
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold text-gray-900">Input Materi</h2>
+      <p class="text-gray-600 text-sm">{{ ekskul.name }} • {{ sesi.date.strftime('%d/%m/%Y') if sesi.date else '-' }}</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="space-y-5 max-w-2xl">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">Judul Materi</label>
+        <input type="text" name="title" required
+               class="w-full py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
+               placeholder="cth: Pengenalan Pramuka Dasar">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">Konten / Deskripsi</label>
+        <textarea name="content" rows="4"
+                  class="w-full py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
+                  placeholder="Isi materi yang diajarkan..."></textarea>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">File Pendukung (opsional)</label>
+        <input type="file" name="file"
+               class="w-full py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+      </div>
+      <button type="submit" class="w-full teal-bg text-white font-bold py-3.5 rounded-xl text-lg hover:teal-hover transition shadow-elegant">Simpan Materi</button>
+    </form>
+
+    {% if materials %}
+    <div class="mt-8 border-t border-gray-100 pt-6">
+      <h3 class="font-bold text-gray-900 mb-4">Materi yang Tersimpan</h3>
+      <div class="space-y-3">
+        {% for m in materials %}
+        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl border border-gray-100">
+          <div>
+            <h4 class="font-bold text-gray-900 text-sm">{{ m.title }}</h4>
+            <p class="text-xs text-gray-500">Diunggah oleh {{ m.uploader.username if m.uploader else '-' }} • {{ m.uploaded_at.strftime('%d/%m/%Y') if m.uploaded_at else '-' }}</p>
+          </div>
+          {% if m.file_path %}
+          <a href="{{ url_for('uploaded_file', filename=m.file_path) }}" class="text-teal-600 text-xs font-semibold hover:underline flex items-center gap-1">
+            <i class="fa fa-download"></i> Unduh
+          </a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

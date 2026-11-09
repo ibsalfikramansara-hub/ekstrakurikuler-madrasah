@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Materi Pelajaran{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+  <a href="{{ url_for('dashboard_by_role', role=user.role) }}" class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
+    <i class="fa fa-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="bg-white rounded-3xl shadow-elegant p-6 border border-gray-100">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">Materi Pelajaran</h2>
+
+    {% if materials %}
+    <div class="space-y-4">
+      {% for m, sesi, ekskul in materials %}
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100">
+        <div>
+          <h4 class="font-bold text-gray-900 text-sm">{{ m.title }}</h4>
+          <p class="text-xs text-gray-500">{{ ekskul.name }} • {{ sesi.date.strftime('%d/%m/%Y') if sesi.date else '-' }}</p>
+        </div>
+        {% if m.file_path %}
+        <a href="{{ url_for('uploaded_file', filename=m.file_path) }}" class="bg-teal-600 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-teal-700 transition flex items-center gap-1">
+          <i class="fa fa-download"></i> Unduh
+        </a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-12">
+      <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-2xl mx-auto mb-4">📄</div>
+      <p class="text-gray-500">Belum ada materi yang tersedia.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

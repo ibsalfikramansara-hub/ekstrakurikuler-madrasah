@@ -1,0 +1,26 @@
+# Backend Core
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.0.4
+Flask-Login==0.6.3
+Flask-Cors==4.0.0
+Flask-WTF==1.2.1
+
+# Database Drivers
+psycopg2-binary==2.9.9          # PostgreSQL
+# pymysql==1.1.0                # MySQL (alternatif, uncomment jika menggunakan MySQL)
+
+# Security
+bcrypt==4.1.2
+itsdangerous==2.2.0
+email-validator==2.1.0
+
+# Utilities
+python-dotenv==1.0.0
+werkzeug==3.0.1
+gunicorn==21.2.0                # Untuk produksi/deployment online
+whitenoise==6.6.0               # Kompresi & penyajian static files di Vercel / WSGI
+
+# Optional: Export laporan
+openpyxl==3.1.2                 # Excel export
+# reportlab==4.0.0              # PDF export (opsional)

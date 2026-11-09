@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Manajemen Jadwal{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+  <a href="{{ url_for('koordinator.dashboard') }}" class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
+    <i class="fa fa-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="bg-white rounded-3xl shadow-elegant p-6 border border-gray-100">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-gray-900">Manajemen Jadwal Induk</h2>
+      <a href="{{ url_for('koordinator.tambah_jadwal') }}" class="bg-teal-600 text-white px-6 py-3 rounded-xl text-sm font-semibold hover:bg-teal-700 transition shadow-sm">
+        <i class="fa fa-plus mr-2"></i> Tambah Jadwal
+      </a>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead>
+          <tr class="border-b border-gray-100">
+            <th class="pb-3 text-gray-500 font-medium">Ekskul</th>
+            <th class="pb-3 text-gray-500 font-medium">Hari</th>
+            <th class="pb-3 text-gray-500 font-medium">Waktu</th>
+            <th class="pb-3 text-gray-500 font-medium">Lokasi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          {% for jadwal, ekskul in jadwal_list %}
+          <tr class="hover:bg-gray-50 transition">
+            <td class="py-3 text-gray-800 font-medium">{{ ekskul.name }}</td>
+            <td class="py-3 text-gray-800">{{ jadwal.day_of_week }}</td>
+            <td class="py-3 text-gray-800">{{ jadwal.start_time.strftime('%H:%M') if jadwal.start_time else '-' }} – {{ jadwal.end_time.strftime('%H:%M') if jadwal.end_time else '-' }}</td>
+            <td class="py-3 text-gray-800">{{ jadwal.location or '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if jadwal_list|length == 0 %}
+    <div class="text-center py-12">
+      <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-2xl mx-auto mb-4">📅</div>
+      <p class="text-gray-500">Belum ada jadwal yang diatur.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

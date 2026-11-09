@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Input Capaian - Sesi {{ sesi.id }}{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+  <a href="{{ url_for('pembina.daftar_sesi', ekskul_id=ekskul.id) }}" class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
+    <i class="fa fa-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="bg-white rounded-3xl shadow-elegant p-6 border border-gray-100">
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold text-gray-900">Input Capaian / Penilaian</h2>
+      <p class="text-gray-600 text-sm">{{ ekskul.name }} • {{ sesi.date.strftime('%d/%m/%Y') if sesi.date else '-' }}</p>
+    </div>
+
+    <form method="POST" class="space-y-4 max-w-2xl">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <table class="w-full text-left text-sm border border-gray-200 rounded-2xl overflow-hidden">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="py-3 px-4 text-gray-500 font-medium">No</th>
+            <th class="py-3 px-4 text-gray-500 font-medium">NIS</th>
+            <th class="py-3 px-4 text-gray-500 font-medium">Nama Siswa</th>
+            <th class="py-3 px-4 text-gray-500 font-medium text-center">Skor</th>
+            <th class="py-3 px-4 text-gray-500 font-medium text-center">Level</th>
+            <th class="py-3 px-4 text-gray-500 font-medium">Catatan</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for siswa in siswa_list %}
+          {% set ach = existing.get(siswa.id) %}
+          <tr class="border-b border-gray-100 hover:bg-gray-50 transition">
+            <td class="py-3 px-4 text-gray-800">{{ loop.index }}</td>
+            <td class="py-3 px-4 text-gray-800 font-medium">{{ siswa.nis }}</td>
+            <td class="py-3 px-4 text-gray-800">{{ siswa.name }}</td>
+            <td class="py-3 px-4 text-center">
+              <input type="number" name="score_{{ siswa.id }}" step="0.01" min="0" max="100"
+                     value="{{ ach.score if ach else '' }}"
+                     class="w-20 px-2 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none text-center">
+            </td>
+            <td class="py-3 px-4 text-center">
+              <input type="text" name="level_{{ siswa.id }}"
+                     value="{{ ach.level if ach else '' }}"
+                     class="w-24 px-2 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none text-center"
+                     placeholder="cth: A">
+            </td>
+            <td class="py-3 px-4">
+              <input type="text" name="notes_{{ siswa.id }}"
+                     value="{{ ach.notes if ach else '' }}"
+                     class="w-full px-2 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none"
+                     placeholder="Catatan pembina...">
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <button type="submit" class="w-full mt-6 teal-bg text-white font-bold py-3.5 rounded-xl text-lg hover:teal-hover transition shadow-elegant">Simpan Capaian</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Monitoring Kepala Madrasah{% endblock %}
+
+{% block mobile_nav %}
+<a href="{{ url_for('dashboard_by_role', role=user.role) }}" class="flex items-center gap-3 px-4 py-3 bg-teal-50 rounded-xl text-teal-700 font-medium hover:bg-teal-100 transition">
+  <i class="fa fa-home"></i> Beranda
+</a>
+<a href="{{ url_for('kepala.laporan') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 font-medium hover:bg-gray-100 transition">
+  <i class="fa fa-chart-pie"></i> Laporan
+</a>
+{% endblock %}
+
+{% block desktop_user_info %}
+<span class="text-teal-100 text-sm hidden sm:block">{{ user.username }} (Kepala Madrasah)</span>
+<a href="{{ url_for('auth.logout') }}" class="text-teal-100 hover:text-white px-4 py-2 rounded-lg bg-teal-600/30 text-sm font-medium transition">Keluar</a>
+{% endblock %}
+
+{% block mobile_user_info %}
+<span class="text-teal-100 text-sm font-medium">{{ user.username }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <!-- Welcome Card Timbul -->
+  <div class="card-timbul p-6 sm:p-8 mb-8">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-2 border border-indigo-100">
+          <i class="fa-solid fa-crown"></i> Portal Eksekutif Kepala Madrasah
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Dashboard Monitoring Ekstrakurikuler</h2>
+        <p class="text-teal-700 font-medium text-sm mt-1">Laporan analitik, tingkat partisipasi santri, serta evaluasi capaian kegiatan madrasah.</p>
+      </div>
+      <a href="{{ url_for('kepala.laporan') }}" class="inline-flex items-center gap-2 bg-gradient-to-r from-teal-700 to-teal-800 hover:from-teal-800 hover:to-teal-900 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-teal-700/20 active:scale-95 transition">
+        <i class="fa-solid fa-file-excel text-xs"></i>
+        <span>Unduh Laporan Lengkap</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats Row Timbul -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+    <div class="stat-timbul p-6">
+      <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Total Cabang Ekskul</p>
+      <div class="flex items-baseline justify-between mt-2">
+        <h3 class="text-3xl font-extrabold text-teal-700">{{ total_ekskul }}</h3>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-teal-50 text-teal-700 border border-teal-100">Klub</span>
+      </div>
+    </div>
+    <div class="stat-timbul p-6">
+      <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Total Siswa Terdata</p>
+      <div class="flex items-baseline justify-between mt-2">
+        <h3 class="text-3xl font-extrabold text-blue-700">{{ total_siswa }}</h3>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 border border-blue-100">Santri</span>
+      </div>
+    </div>
+    <div class="stat-timbul p-6">
+      <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Santri Berpartisipasi</p>
+      <div class="flex items-baseline justify-between mt-2">
+        <h3 class="text-3xl font-extrabold text-emerald-700">{{ total_terdaftar }}</h3>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-100">Aktif</span>
+      </div>
+    </div>
+    <div class="stat-timbul p-6">
+      <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Total Sesi Pertemuan</p>
+      <div class="flex items-baseline justify-between mt-2">
+        <h3 class="text-3xl font-extrabold text-purple-700">{{ total_sesi }}</h3>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-purple-50 text-purple-700 border border-purple-100">Pertemuan</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Partisipasi Chart Timbul -->
+  <div class="card-timbul p-6 sm:p-8 mb-8">
+    <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+      <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2">
+        <i class="fa-solid fa-chart-column text-teal-700"></i>
+        <span>Grafik Partisipasi Santri per Cabang Ekskul</span>
+      </h3>
+    </div>
+    <div class="h-64 pt-4">
+      {% if partisipasi %}
+      <div class="flex items-end h-full gap-4">
+        {% set max_val = partisipasi|map(attribute='1')|max %}
+        {% for item in partisipasi %}
+        <div class="flex-1 flex flex-col items-center justify-end gap-1.5 h-full group">
+          <span class="text-xs font-bold text-teal-800 opacity-0 group-hover:opacity-100 transition-opacity">{{ item[1] }}</span>
+          <div class="bg-gradient-to-t from-teal-700 to-teal-500 rounded-t-xl w-full max-w-[56px] shadow-sm group-hover:from-teal-800 group-hover:to-teal-600 transition"
+               style="height: {{ (item[1] / max_val * 85) if max_val > 0 else 0 }}%;"></div>
+          <span class="text-xs font-bold text-slate-700 mt-1 text-center w-full">{{ item[1] }} Santri</span>
+          <span class="text-[11px] font-semibold text-slate-500 w-full text-center truncate" title="{{ item[0] }}">{{ item[0] }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-12">
+        <p class="text-slate-400 text-sm">Belum ada data pendaftaran ekskul aktif.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Statistik Kehadiran & Capaian Timbul -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="card-timbul p-6 sm:p-8">
+      <h3 class="font-bold text-slate-900 text-lg mb-6 pb-4 border-b border-slate-100 flex items-center gap-2">
+        <i class="fa-solid fa-user-check text-emerald-600"></i>
+        <span>Distribusi Rekap Kehadiran</span>
+      </h3>
+      <div class="space-y-4">
+        {% for stat in kehadiran_stats %}
+        <div class="flex justify-between items-center p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full {% if stat[0] == 'hadir' %}bg-emerald-500{% elif stat[0] == 'izin' %}bg-blue-500{% elif stat[0] == 'sakit' %}bg-amber-500{% else %}bg-rose-500{% endif %}"></span>
+            <span class="text-slate-800 font-bold text-xs uppercase tracking-wider">{{ stat[0] }}</span>
+          </div>
+          <span class="text-slate-900 font-extrabold text-sm">{{ stat[1] }} Presensi</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card-timbul p-6 sm:p-8">
+      <h3 class="font-bold text-slate-900 text-lg mb-6 pb-4 border-b border-slate-100 flex items-center gap-2">
+        <i class="fa-solid fa-star text-amber-500"></i>
+        <span>Rata-Rata Capaian Nilai per Ekskul</span>
+      </h3>
+      <div class="space-y-4">
+        {% for stat in capaian_stats %}
+        <div class="flex justify-between items-center p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <span class="text-slate-800 font-semibold text-sm">{{ stat[0] }}</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-purple-50 text-purple-700 border border-purple-100">
+            Nilai: {{ "%.1f"|format(stat[1] or 0) }}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

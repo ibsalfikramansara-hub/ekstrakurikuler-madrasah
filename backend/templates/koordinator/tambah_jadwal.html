@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Tambah Jadwal{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+  <a href="{{ url_for('koordinator.manajemen_jadwal') }}" class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
+    <i class="fa fa-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="bg-white rounded-3xl shadow-elegant p-8 border border-gray-100 max-w-xl">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">Tambah Jadwal Ekstrakurikuler</h2>
+    <form method="POST" class="space-y-5">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">Ekskul</label>
+        <select name="ekskul_id" required
+                class="w-full py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+          <option value="">-- Pilih Ekskul --</option>
+          {% for ekskul in ekskul_list %}
+          <option value="{{ ekskul.id }}">{{ ekskul.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">Hari</label>
+        <select name="day_of_week" required
+                class="w-full py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+          {% for hari in hari_list %}
+          <option value="{{ hari }}">{{ hari }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Waktu Mulai</label>
+          <input type="time" name="start_time" required
+                 class="w-full py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Waktu Selesai</label>
+          <input type="time" name="end_time" required
+                 class="w-full py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none">
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">Lokasi</label>
+        <input type="text" name="location"
+               class="w-full py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none"
+               placeholder="cth: Lapangan, Lab IPA, Ruang Seni">
+      </div>
+      <p class="text-xs text-gray-500">Sistem akan memperingatkan jika jadwal bentrok pada hari, jam, dan lokasi yang sama.</p>
+      <button type="submit" class="w-full teal-bg text-white font-bold py-3.5 rounded-xl text-lg hover:teal-hover transition shadow-elegant">Simpan Jadwal</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

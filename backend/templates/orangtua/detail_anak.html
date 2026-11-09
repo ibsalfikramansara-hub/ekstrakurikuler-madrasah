@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Detail Anak - {{ siswa.name }}{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+  <a href="{{ url_for('orangtua.dashboard') }}" class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
+    <i class="fa fa-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="bg-white rounded-3xl shadow-elegant p-6 border border-gray-100">
+    <div class="flex items-center gap-4 mb-6">
+      <div class="w-20 h-20 bg-teal-100 rounded-2xl flex items-center justify-center text-teal-600 text-4xl">👤</div>
+      <div>
+        <h2 class="text-2xl font-bold text-gray-900">{{ siswa.name }}</h2>
+        <p class="text-gray-600 text-sm">NIS: {{ siswa.nis }} • Kelas: {{ siswa.kelas.name if siswa.kelas else '-' }}</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div class="bg-teal-50 rounded-2xl p-6 text-center">
+        <p class="text-teal-600 text-sm font-medium">Ekskul Diikuti</p>
+        <h3 class="text-3xl font-bold text-teal-900">{{ registrations|length }}</h3>
+      </div>
+      <div class="bg-blue-50 rounded-2xl p-6 text-center">
+        <p class="text-blue-600 text-sm font-medium">Sesi Hadir</p>
+        <h3 class="text-3xl font-bold text-blue-900">{{ attendances|selectattr('0.status', 'equalto', 'hadir')|list|length if attendances else 0 }}</h3>
+      </div>
+      <div class="bg-purple-50 rounded-2xl p-6 text-center">
+        <p class="text-purple-600 text-sm font-medium">Capaian</p>
+        <h3 class="text-3xl font-bold text-purple-900">{{ achievements|length if achievements else 0 }}</h3>
+      </div>
+    </div>
+
+    <div class="mb-8">
+      <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <i class="fa fa-list text-teal-600"></i> Ekskul yang Diikuti
+      </h3>
+      {% if registrations %}
+      <ul class="space-y-3">
+        {% for r in registrations %}
+        <li class="flex justify-between items-center p-3 bg-gray-50 rounded-xl">
+          <span class="text-gray-800 font-medium">{{ r.extracurricular.name }}</span>
+          <span class="bg-teal-100 text-teal-700 px-3 py-1 rounded-full text-xs font-semibold">Aktif</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-gray-500 text-center py-6">Anak belum mengikuti ekskul.</p>
+      {% endif %}
+    </div>
+
+    <div>
+      <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <i class="fa fa-clipboard text-blue-600"></i> Riwayat Absensi
+      </h3>
+      {% if attendances %}
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-gray-100">
+              <th class="pb-3 text-gray-500 font-medium">Tanggal</th>
+              <th class="pb-3 text-gray-500 font-medium">Ekskul</th>
+              <th class="pb-3 text-gray-500 font-medium">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-50">
+            {% for att, sesi, ekskul in attendances %}
+            <tr>
+              <td class="py-3 text-gray-800">{{ sesi.date.strftime('%d/%m/%Y') if sesi.date else '-' }}</td>
+              <td class="py-3 text-gray-800">{{ ekskul.name }}</td>
+              <td class="py-3">
+                <span class="px-2 py-1 rounded text-xs font-semibold {% if att.status == 'hadir' %}bg-green-100 text-green-700{% elif att.status == 'alpa' %}bg-red-100 text-red-700{% else %}bg-amber-100 text-amber-700{% endif %}">
+                  {{ att.status|upper }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-gray-500 text-center py-6">Belum ada data absensi.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Orang Tua{% endblock %}
+
+{% block mobile_nav %}
+<a href="{{ url_for('dashboard_by_role', role=user.role) }}" class="flex items-center gap-3 px-4 py-3 bg-teal-50 rounded-xl text-teal-700 font-medium hover:bg-teal-100 transition">
+  <i class="fa fa-home"></i> Beranda
+</a>
+<a href="{{ url_for('orangtua.detail_anak', student_id=siswa.id) if siswa else '#' }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 font-medium hover:bg-gray-100 transition">
+  <i class="fa fa-child"></i> Detail Anak
+</a>
+{% endblock %}
+
+{% block desktop_user_info %}
+<span class="text-teal-100 text-sm hidden sm:block">{{ user.username }} (Orang Tua)</span>
+<a href="{{ url_for('auth.logout') }}" class="text-teal-100 hover:text-white px-4 py-2 rounded-lg bg-teal-600/30 text-sm font-medium transition">Keluar</a>
+{% endblock %}
+
+{% block mobile_user_info %}
+<span class="text-teal-100 text-sm font-medium">{{ user.username }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <!-- Welcome Card Timbul -->
+  <div class="card-timbul p-6 sm:p-8 mb-8">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold uppercase tracking-wider mb-2 border border-rose-100">
+          <i class="fa-solid fa-hands-holding-child"></i> Portal Orang Tua / Wali Santri
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Ringkasan Kegiatan Santri</h2>
+        <p class="text-teal-700 font-medium text-sm mt-1">Pemantauan kehadiran, jadwal latihan, dan perkembangan prestasi ananda tercinta.</p>
+      </div>
+    </div>
+  </div>
+
+  {% if siswa %}
+  <!-- Info Anak & Stats Timbul -->
+  <div class="card-timbul p-6 sm:p-8 mb-8">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 pb-6 border-b border-slate-100">
+      <div class="flex items-center gap-4">
+        <div class="w-16 h-16 bg-gradient-to-br from-teal-50 to-teal-100 rounded-2xl flex items-center justify-center text-teal-700 text-3xl badge-icon-timbul">
+          <i class="fa-solid fa-user-graduate"></i>
+        </div>
+        <div>
+          <h3 class="font-extrabold text-slate-900 text-xl">{{ siswa.name }}</h3>
+          <p class="text-slate-500 text-xs mt-1">
+            NIS: <span class="font-bold text-slate-700">{{ siswa.nis }}</span> • 
+            Kelas: <span class="font-bold text-slate-700">{{ siswa.kelas.name if siswa.kelas else '-' }}</span>
+          </p>
+        </div>
+      </div>
+      <a href="{{ url_for('orangtua.detail_anak', student_id=siswa.id) }}"
+         class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200/60 transition active:scale-95">
+        <i class="fa-solid fa-id-card"></i>
+        <span>Detail Rapor Anak</span>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="stat-timbul p-6">
+        <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Ekskul yang Diikuti</p>
+        <div class="flex items-baseline justify-between mt-2">
+          <h3 class="text-3xl font-extrabold text-teal-700">{{ registrations|length }}</h3>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-teal-50 text-teal-700 border border-teal-100">Klub</span>
+        </div>
+      </div>
+      <div class="stat-timbul p-6">
+        <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Total Kehadiran Sesi</p>
+        <div class="flex items-baseline justify-between mt-2">
+          <h3 class="text-3xl font-extrabold text-blue-700">
+            {{ attendances|selectattr('0.status', 'equalto', 'hadir')|list|length if attendances else 0 }}
+          </h3>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 border border-blue-100">Sesi Hadir</span>
+        </div>
+      </div>
+      <div class="stat-timbul p-6">
+        <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Capaian Prestasi</p>
+        <div class="flex items-baseline justify-between mt-2">
+          <h3 class="text-3xl font-extrabold text-purple-700">{{ achievements|length if achievements else 0 }}</h3>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-purple-50 text-purple-700 border border-purple-100">Sertifikat</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Jadwal & Absensi Terkini Timbul -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="card-timbul p-6 sm:p-8">
+      <h3 class="font-bold text-slate-900 text-lg mb-4 pb-4 border-b border-slate-100 flex items-center gap-2">
+        <i class="fa-solid fa-shapes text-teal-700"></i>
+        <span>Klub Ekskul yang Diikuti</span>
+      </h3>
+      {% if registrations %}
+      <ul class="space-y-3">
+        {% for r in registrations %}
+        <li class="flex justify-between items-center p-3.5 bg-slate-50 rounded-xl border border-slate-100">
+          <span class="text-slate-900 font-bold text-sm">{{ r.extracurricular.name }}</span>
+          <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full text-xs font-bold">Terdaftar Aktif</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-slate-400 text-center py-6 text-sm">Ananda belum terdaftar di kegiatan ekstrakurikuler.</p>
+      {% endif %}
+    </div>
+
+    <div class="card-timbul p-6 sm:p-8">
+      <h3 class="font-bold text-slate-900 text-lg mb-4 pb-4 border-b border-slate-100 flex items-center gap-2">
+        <i class="fa-solid fa-clipboard-check text-blue-600"></i>
+        <span>Riwayat Presensi Terkini</span>
+      </h3>
+      {% if attendances %}
+      <ul class="space-y-3">
+        {% for att, sesi, ekskul in attendances %}
+        <li class="flex justify-between items-center p-3.5 bg-slate-50 rounded-xl border border-slate-100">
+          <div>
+            <span class="text-slate-900 font-bold text-sm">{{ ekskul.name }}</span>
+            <span class="block text-xs text-slate-400 mt-0.5">{{ sesi.date.strftime('%d/%m/%Y') if sesi.date else '-' }}</span>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-md border {% if att.status == 'hadir' %}bg-emerald-50 text-emerald-700 border-emerald-200{% elif att.status == 'alpa' %}bg-rose-50 text-rose-700 border-rose-200{% else %}bg-amber-50 text-amber-700 border-amber-200{% endif %}">
+            {{ att.status|upper }}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-slate-400 text-center py-6 text-sm">Belum ada catatan presensi sesi.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div class="card-timbul bg-amber-50/50 border-amber-200 p-8 text-center">
+    <div class="w-14 h-14 bg-amber-100 rounded-2xl flex items-center justify-center text-amber-700 text-2xl mx-auto mb-3">
+      <i class="fa-solid fa-child"></i>
+    </div>
+    <h3 class="font-bold text-amber-900 text-lg mb-1">Data Anak Belum Terhubung</h3>
+    <p class="text-amber-700 text-sm">Akun orang tua Anda belum dihubungkan dengan data santri. Silakan hubungi bagian Tata Usaha / Admin.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

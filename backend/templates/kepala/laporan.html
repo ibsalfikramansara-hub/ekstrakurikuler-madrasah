@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Laporan Kepala Madrasah{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+  <a href="{{ url_for('kepala.dashboard') }}" class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
+    <i class="fa fa-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="bg-white rounded-3xl shadow-elegant p-6 border border-gray-100">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">Laporan Ekstrakurikuler</h2>
+    <p class="text-gray-600 text-sm mb-6">Laporan ringkas partisipasi ekstrakurikuler seluruh madrasah.</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div class="bg-teal-50 rounded-2xl p-6">
+        <p class="text-teal-600 text-sm font-medium">Total Ekskul Aktif</p>
+        <h3 class="text-3xl font-bold text-teal-900">{{ total_ekskul }}</h3>
+      </div>
+      <div class="bg-blue-50 rounded-2xl p-6">
+        <p class="text-blue-600 text-sm font-medium">Total Siswa Terdaftar</p>
+        <h3 class="text-3xl font-bold text-blue-900">{{ total_terdaftar }}</h3>
+      </div>
+      <div class="bg-purple-50 rounded-2xl p-6">
+        <p class="text-purple-600 text-sm font-medium">Total Sesi Kegiatan</p>
+        <h3 class="text-3xl font-bold text-purple-900">{{ total_sesi }}</h3>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead>
+          <tr class="border-b border-gray-100">
+            <th class="pb-3 text-gray-500 font-medium">Ekskul</th>
+            <th class="pb-3 text-gray-500 font-medium text-center">Jumlah Peserta</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          {% for ekskul in ekskul_list %}
+          {% set count = ekskul.current_count('approved') %}
+          <tr>
+            <td class="py-3 text-gray-800">{{ ekskul.name }}</td>
+            <td class="py-3 text-gray-800 text-center">{{ count }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-6 flex justify-end gap-3">
+      <a href="{{ url_for('kepala.laporan', format='excel') }}" class="bg-emerald-600 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-emerald-700 transition shadow-sm inline-flex items-center">
+        <i class="fa fa-file-excel mr-2"></i> Unduh Excel (.xlsx)
+      </a>
+      <button onclick="window.print()" class="bg-teal-600 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-teal-700 transition shadow-sm inline-flex items-center">
+        <i class="fa fa-print mr-2"></i> Cetak Laporan
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}

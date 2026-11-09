@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Login — Sistem Ekstrakurikuler Madrasah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .teal-gradient {
+      background: linear-gradient(145deg, #005662 0%, #007a87 50%, #00838f 100%);
+    }
+    .btn-gradient {
+      background: linear-gradient(135deg, #007a87 0%, #0097a7 100%);
+    }
+    .btn-gradient:hover {
+      background: linear-gradient(135deg, #006978 0%, #00838f 100%);
+    }
+    .shadow-card {
+      box-shadow: 0 25px 60px -15px rgba(0, 122, 135, 0.18), 0 10px 20px -5px rgba(0, 0, 0, 0.04);
+    }
+    .bg-grid-pattern {
+      background-image: radial-gradient(#007a87 0.75px, transparent 0.75px);
+      background-size: 24px 24px;
+      opacity: 0.04;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 flex items-center justify-center p-3 sm:p-6 md:p-8 relative selection:bg-teal-500 selection:text-white">
+
+  <!-- Subtle Ambient Background Accents -->
+  <div class="fixed inset-0 bg-grid-pattern pointer-events-none"></div>
+  <div class="fixed -top-32 -left-32 w-96 h-96 bg-teal-200/40 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="fixed -bottom-32 -right-32 w-96 h-96 bg-emerald-200/30 rounded-full blur-3xl pointer-events-none"></div>
+
+  <!-- Flash Messages / Notifications -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4">
+        {% for category, message in messages %}
+          <div class="mb-3 p-4 rounded-2xl text-white font-medium text-sm shadow-xl flex items-center gap-3 backdrop-blur-md animate-bounce-once {% if category == 'error' %}bg-rose-600/95{% elif category == 'success' %}bg-teal-700/95{% elif category == 'warning' %}bg-amber-600/95{% else %}bg-slate-700/95{% endif %}">
+            <i class="fa-solid fa-{% if category == 'error' %}circle-exclamation{% elif category == 'success' %}circle-check{% elif category == 'warning' %}triangle-exclamation{% else %}circle-info{% endif %} text-lg"></i>
+            <span class="flex-1">{{ message }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Main Login Container Card -->
+  <div class="w-full max-w-4xl my-auto relative z-10">
+    <div class="bg-white rounded-2xl sm:rounded-3xl shadow-card overflow-hidden border border-slate-100/80 flex flex-col md:flex-row">
+
+      <!-- LEFT BRANDING PANEL (Visible on md and up) -->
+      <div class="hidden md:flex md:w-5/12 teal-gradient p-8 lg:p-10 text-white flex-col justify-between relative overflow-hidden">
+        <!-- Decorative Light Rings -->
+        <div class="absolute -top-12 -right-12 w-48 h-48 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
+        <div class="absolute -bottom-16 -left-16 w-56 h-56 bg-teal-400/20 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10">
+          <!-- Logo & Badges -->
+          <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white text-teal-700 text-2xl shadow-lg mb-6 ring-4 ring-white/20">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+
+          <h1 class="text-2xl lg:text-3xl font-extrabold tracking-tight leading-snug mb-3">
+            Sistem Manajemen Ekstrakurikuler
+          </h1>
+          <p class="text-teal-100/90 text-sm leading-relaxed mb-6 font-normal">
+            Platform terpadu absensi digital, monitoring capaian, materi, dan evaluasi kegiatan ekstrakurikuler madrasah.
+          </p>
+
+          <!-- Feature Bullets -->
+          <div class="space-y-3 pt-2 border-t border-white/15">
+            <div class="flex items-center gap-3 text-xs lg:text-sm text-teal-50">
+              <span class="w-6 h-6 rounded-lg bg-white/15 flex items-center justify-center text-teal-200 text-xs">
+                <i class="fa-solid fa-qrcode"></i>
+              </span>
+              <span>Absensi digital & verifikasi sesi realtime</span>
+            </div>
+            <div class="flex items-center gap-3 text-xs lg:text-sm text-teal-50">
+              <span class="w-6 h-6 rounded-lg bg-white/15 flex items-center justify-center text-teal-200 text-xs">
+                <i class="fa-solid fa-file-lines"></i>
+              </span>
+              <span>Materi kegiatan & rekap penilaian rapor</span>
+            </div>
+            <div class="flex items-center gap-3 text-xs lg:text-sm text-teal-50">
+              <span class="w-6 h-6 rounded-lg bg-white/15 flex items-center justify-center text-teal-200 text-xs">
+                <i class="fa-solid fa-chart-pie"></i>
+              </span>
+              <span>Laporan analitik untuk pimpinan</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Schedule Badge Card at Bottom Left -->
+        <div class="relative z-10 mt-8 bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 shadow-inner">
+          <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-200 mb-1.5">
+            <i class="fa-regular fa-calendar-check"></i> Jadwal Ekstrakurikuler
+          </div>
+          <p class="text-sm font-bold text-white">Senin s.d. Sabtu • 14:00 – 17:00</p>
+          <div class="mt-2.5 flex items-center justify-between text-xs text-teal-100/80">
+            <span>10 Cabang Ekskul Aktif</span>
+            <span class="px-2 py-0.5 rounded-full bg-teal-400/20 text-teal-100 font-medium border border-teal-300/30">Aktif</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT FORM PANEL (Mobile & Desktop) -->
+      <div class="w-full md:w-7/12 p-6 sm:p-8 lg:p-10 flex flex-col justify-between bg-white">
+        <div>
+          <!-- Mobile Brand Header (Visible only on small screens) -->
+          <div class="flex md:hidden items-center gap-3 mb-6 pb-4 border-b border-slate-100">
+            <div class="w-11 h-11 rounded-xl teal-gradient text-white flex items-center justify-center text-xl shadow-md">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900 leading-tight">Ekskul Madrasah</h2>
+              <p class="text-xs text-slate-500">Portal Kegiatan & Absensi Digital</p>
+            </div>
+          </div>
+
+          <!-- Title -->
+          <div class="mb-6">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Masuk ke Portal</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Masukkan username / NIS dan kata sandi Anda</p>
+          </div>
+
+          <!-- Login Form -->
+          <form id="loginForm" action="{{ url_for('auth.login') }}" method="POST" class="space-y-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <!-- Username Input -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username / NIS</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <i class="fa-solid fa-user text-sm"></i>
+                </span>
+                <input type="text" name="username" id="usernameInput" placeholder="Contoh: siswa, pembina, admin" required
+                       autocomplete="username"
+                       class="w-full pl-10 pr-4 py-2.5 sm:py-3 bg-slate-50/80 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 transition">
+              </div>
+            </div>
+
+            <!-- Password Input -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <i class="fa-solid fa-lock text-sm"></i>
+                </span>
+                <input type="password" name="password" id="passwordInput" placeholder="Masukkan kata sandi" required
+                       autocomplete="current-password"
+                       class="w-full pl-10 pr-11 py-2.5 sm:py-3 bg-slate-50/80 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 transition">
+                <button type="button" onclick="togglePassword()" aria-label="Lihat kata sandi"
+                        class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-teal-700 transition">
+                  <i id="toggleEyeIcon" class="fa-solid fa-eye text-sm"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Role Selector -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Role / Peran</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <i class="fa-solid fa-id-badge text-sm"></i>
+                </span>
+                <select name="role" id="roleSelect" required
+                        class="w-full pl-10 pr-9 py-2.5 sm:py-3 bg-slate-50/80 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 transition appearance-none cursor-pointer">
+                  <option value="" disabled selected>-- Pilih Peran Anda --</option>
+                  <option value="siswa">🎓 Siswa</option>
+                  <option value="pembina">👨‍🏫 Pembina / Pelatih</option>
+                  <option value="koordinator">📋 Koordinator Ekstrakurikuler</option>
+                  <option value="wali">👔 Wali Kelas</option>
+                  <option value="admin">🏛️ Admin / Tata Usaha</option>
+                  <option value="kepala">🏅 Kepala Madrasah</option>
+                  <option value="orangtua">👨‍👩‍👧 Orang Tua / Wali Murid</option>
+                </select>
+                <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
+                  <i class="fa-solid fa-chevron-down text-xs"></i>
+                </span>
+              </div>
+            </div>
+
+            <!-- Remember Me & Help -->
+            <div class="flex items-center justify-between text-xs pt-0.5">
+              <label class="flex items-center gap-2 cursor-pointer text-slate-600 select-none hover:text-slate-900 transition">
+                <input type="checkbox" name="remember" class="w-4 h-4 rounded text-teal-600 border-slate-300 focus:ring-teal-500 focus:ring-offset-0 transition cursor-pointer">
+                <span>Ingat saya di perangkat ini</span>
+              </label>
+              <a href="{{ url_for('auth.register') }}" class="text-teal-700 font-semibold hover:underline">
+                Daftar Akun
+              </a>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="submitBtn"
+                    class="w-full mt-2 btn-gradient text-white font-bold py-3 sm:py-3.5 px-6 rounded-xl text-sm sm:text-base shadow-lg shadow-teal-700/20 hover:shadow-teal-700/30 active:scale-[0.99] transition duration-150 flex items-center justify-center gap-2 cursor-pointer">
+              <span>Masuk Sekarang</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+          </form>
+        </div>
+
+        <!-- DEMO ACCOUNT 1-CLICK SELECTOR -->
+        <div class="mt-6 pt-5 border-t border-slate-100">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-bolt text-amber-500"></i> Akun Demo Cepat (1-Klik):
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 text-xs">
+            <button type="button" onclick="fillLogin('siswa', 'siswa123', 'siswa')"
+                    class="px-2.5 py-1.5 bg-slate-50 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-300 border border-slate-200/80 text-slate-700 rounded-lg font-medium transition text-left flex items-center gap-1.5 active:scale-95">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Siswa
+            </button>
+            <button type="button" onclick="fillLogin('pembina', 'pembina123', 'pembina')"
+                    class="px-2.5 py-1.5 bg-slate-50 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-300 border border-slate-200/80 text-slate-700 rounded-lg font-medium transition text-left flex items-center gap-1.5 active:scale-95">
+              <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Pembina
+            </button>
+            <button type="button" onclick="fillLogin('admin', 'admin123', 'admin')"
+                    class="px-2.5 py-1.5 bg-slate-50 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-300 border border-slate-200/80 text-slate-700 rounded-lg font-medium transition text-left flex items-center gap-1.5 active:scale-95">
+              <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span> Admin
+            </button>
+            <button type="button" onclick="fillLogin('koordinator', 'koor123', 'koordinator')"
+                    class="px-2.5 py-1.5 bg-slate-50 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-300 border border-slate-200/80 text-slate-700 rounded-lg font-medium transition text-left flex items-center gap-1.5 active:scale-95">
+              <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Koordinator
+            </button>
+            <button type="button" onclick="fillLogin('wali', 'wali123', 'wali')"
+                    class="px-2.5 py-1.5 bg-slate-50 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-300 border border-slate-200/80 text-slate-700 rounded-lg font-medium transition text-left flex items-center gap-1.5 active:scale-95">
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> Wali Kelas
+            </button>
+            <button type="button" onclick="fillLogin('kepala', 'kepala123', 'kepala')"
+                    class="px-2.5 py-1.5 bg-slate-50 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-300 border border-slate-200/80 text-slate-700 rounded-lg font-medium transition text-left flex items-center gap-1.5 active:scale-95">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Kepala
+            </button>
+            <button type="button" onclick="fillLogin('ortu', 'ortu123', 'orangtua')"
+                    class="px-2.5 py-1.5 bg-slate-50 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-300 border border-slate-200/80 text-slate-700 rounded-lg font-medium transition text-left flex items-center gap-1.5 active:scale-95 col-span-3 sm:col-span-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Orang Tua / Wali
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Small Footer Note -->
+    <p class="text-center text-xs text-slate-400 mt-4 sm:mt-6">
+      &copy; 2026 Sistem Informasi Ekstrakurikuler Madrasah. Hak Cipta Dilindungi.
+    </p>
+  </div>
+
+  <!-- Interactive Client-side Script -->
+  <script>
+    function togglePassword() {
+      const pwInput = document.getElementById('passwordInput');
+      const eyeIcon = document.getElementById('toggleEyeIcon');
+      if (pwInput.type === 'password') {
+        pwInput.type = 'text';
+        eyeIcon.classList.remove('fa-eye');
+        eyeIcon.classList.add('fa-eye-slash');
+      } else {
+        pwInput.type = 'password';
+        eyeIcon.classList.remove('fa-eye-slash');
+        eyeIcon.classList.add('fa-eye-icon', 'fa-eye');
+      }
+    }
+
+    function fillLogin(username, password, role) {
+      const uField = document.getElementById('usernameInput');
+      const pField = document.getElementById('passwordInput');
+      const rField = document.getElementById('roleSelect');
+
+      uField.value = username;
+      pField.value = password;
+      rField.value = role;
+
+      // Provide visual flash highlight feedback
+      [uField, pField, rField].forEach(el => {
+        el.classList.add('ring-2', 'ring-teal-500', 'bg-teal-50/50');
+        setTimeout(() => {
+          el.classList.remove('ring-2', 'ring-teal-500', 'bg-teal-50/50');
+        }, 350);
+      });
+    }
+
+    // Add submit button loading indicator state
+    document.getElementById('loginForm').addEventListener('submit', function() {
+      const btn = document.getElementById('submitBtn');
+      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Memverifikasi...</span>';
+      btn.disabled = true;
+      btn.classList.add('opacity-90', 'cursor-wait');
+    });
+  </script>
+</body>
+</html>

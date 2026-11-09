@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Pembina{% endblock %}
+
+{% block mobile_nav %}
+<a href="{{ url_for('dashboard_by_role', role=user.role) }}" class="flex items-center gap-3 px-4 py-3 bg-teal-50 rounded-xl text-teal-700 font-medium hover:bg-teal-100 transition">
+  <i class="fa fa-home"></i> Beranda
+</a>
+<a href="{{ url_for('pembina.buka_sesi') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 font-medium hover:bg-gray-100 transition">
+  <i class="fa fa-calendar-plus"></i> Buka Sesi
+</a>
+<a href="{{ url_for('pembina.daftar_anggota', ekskul_id=ekskul_list[0].id) if ekskul_list else '#' }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 font-medium hover:bg-gray-100 transition">
+  <i class="fa fa-users"></i> Anggota
+</a>
+<a href="{{ url_for('pembina.daftar_sesi', ekskul_id=ekskul_list[0].id) if ekskul_list else '#' }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 font-medium hover:bg-gray-100 transition">
+  <i class="fa fa-clipboard-check"></i> Sesi &amp; Absensi
+</a>
+<a href="{{ url_for('pembina.daftar_sesi', ekskul_id=ekskul_list[0].id) if ekskul_list else '#' }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 font-medium hover:bg-gray-100 transition">
+  <i class="fa fa-file"></i> Materi
+</a>
+<a href="{{ url_for('pembina.daftar_sesi', ekskul_id=ekskul_list[0].id) if ekskul_list else '#' }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 font-medium hover:bg-gray-100 transition">
+  <i class="fa fa-trophy"></i> Capaian
+</a>
+{% endblock %}
+
+{% block desktop_user_info %}
+<span class="text-teal-100 text-sm hidden sm:block">{{ user.username }} (Pembina)</span>
+<a href="{{ url_for('auth.logout') }}" class="text-teal-100 hover:text-white px-4 py-2 rounded-lg bg-teal-600/30 text-sm font-medium transition">Keluar</a>
+{% endblock %}
+
+{% block mobile_user_info %}
+<span class="text-teal-100 text-sm font-medium">{{ user.username }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <!-- Welcome Card Timbul -->
+  <div class="card-timbul p-6 sm:p-8 mb-8">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider mb-2 border border-blue-100">
+          <i class="fa-solid fa-person-chalkboard"></i> Portal Pembina &amp; Pelatih
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Dashboard Pembina</h2>
+        <p class="text-teal-700 font-medium text-sm mt-1">Kelola sesi pertemuan, absensi digital, modul materi, dan penilaian capaian siswa binaan.</p>
+      </div>
+      <a href="{{ url_for('pembina.buka_sesi') }}" class="inline-flex items-center gap-2 bg-gradient-to-r from-teal-700 to-teal-800 hover:from-teal-800 hover:to-teal-900 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-teal-700/20 active:scale-95 transition">
+        <i class="fa-solid fa-plus text-xs"></i>
+        <span>Buka Sesi Baru</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats Row Timbul -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+    <div class="stat-timbul p-6">
+      <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Ekskul Diampu</p>
+      <div class="flex items-baseline justify-between mt-2">
+        <h3 class="text-3xl font-extrabold text-teal-700">{{ ekskul_list|length }}</h3>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-teal-50 text-teal-700 border border-teal-100">Klub</span>
+      </div>
+    </div>
+    <div class="stat-timbul p-6">
+      <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Total Sesi Terlaksana</p>
+      <div class="flex items-baseline justify-between mt-2">
+        <h3 class="text-3xl font-extrabold text-blue-700">{{ recent_sessions|length }}</h3>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 border border-blue-100">Sesi</span>
+      </div>
+    </div>
+    <div class="stat-timbul p-6">
+      <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Sesi Pekan Ini</p>
+      <div class="flex items-baseline justify-between mt-2">
+        <h3 class="text-3xl font-extrabold text-purple-700">{{ upcoming_sessions|length }}</h3>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-purple-50 text-purple-700 border border-purple-100">Jadwal</span>
+      </div>
+    </div>
+    <div class="stat-timbul p-6">
+      <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Status Pembina</p>
+      <div class="flex items-baseline justify-between mt-2">
+        <h3 class="text-2xl font-extrabold text-emerald-700">Aktif</h3>
+        <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions Clickable Cards (Timbul 3D) -->
+  <div class="mb-4">
+    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Menu Manajemen Pembina</h3>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Card 1: Buka Sesi -->
+    <a href="{{ url_for('pembina.buka_sesi') }}" class="card-timbul p-6 flex flex-col justify-between group cursor-pointer">
+      <div>
+        <div class="w-14 h-14 bg-gradient-to-br from-teal-50 to-teal-100/80 rounded-2xl flex items-center justify-center text-teal-700 text-2xl mb-4 badge-icon-timbul group-hover:scale-105 transition-transform duration-200">
+          <i class="fa-solid fa-calendar-plus"></i>
+        </div>
+        <h3 class="font-bold text-slate-900 text-lg group-hover:text-teal-700 transition">Buka Sesi Latihan</h3>
+        <p class="text-slate-500 text-xs sm:text-sm mt-1 mb-4 leading-relaxed">Mulai kegiatan baru, tetapkan tanggal pertemuan &amp; materi.</p>
+      </div>
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-teal-700 font-bold text-xs uppercase tracking-wider">
+        <span>Buka Sesi</span>
+        <i class="fa-solid fa-arrow-right group-hover:translate-x-1.5 transition-transform duration-200"></i>
+      </div>
+    </a>
+
+    <!-- Card 2: Absensi Siswa -->
+    <a href="{{ url_for('pembina.daftar_sesi', ekskul_id=ekskul_list[0].id) if ekskul_list else '#' }}" class="card-timbul p-6 flex flex-col justify-between group cursor-pointer">
+      <div>
+        <div class="w-14 h-14 bg-gradient-to-br from-emerald-50 to-emerald-100/80 rounded-2xl flex items-center justify-center text-emerald-700 text-2xl mb-4 badge-icon-timbul group-hover:scale-105 transition-transform duration-200">
+          <i class="fa-solid fa-clipboard-check"></i>
+        </div>
+        <h3 class="font-bold text-slate-900 text-lg group-hover:text-emerald-700 transition">Presensi / Absensi</h3>
+        <p class="text-slate-500 text-xs sm:text-sm mt-1 mb-4 leading-relaxed">Tandai kehadiran santri (hadir, sakit, izin, atau alpa) secara cepat.</p>
+      </div>
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-emerald-700 font-bold text-xs uppercase tracking-wider">
+        <span>Catat Presensi</span>
+        <i class="fa-solid fa-arrow-right group-hover:translate-x-1.5 transition-transform duration-200"></i>
+      </div>
+    </a>
+
+    <!-- Card 3: Input Materi -->
+    <a href="{{ url_for('pembina.daftar_sesi', ekskul_id=ekskul_list[0].id) if ekskul_list else '#' }}" class="card-timbul p-6 flex flex-col justify-between group cursor-pointer">
+      <div>
+        <div class="w-14 h-14 bg-gradient-to-br from-blue-50 to-blue-100/80 rounded-2xl flex items-center justify-center text-blue-700 text-2xl mb-4 badge-icon-timbul group-hover:scale-105 transition-transform duration-200">
+          <i class="fa-solid fa-file-arrow-up"></i>
+        </div>
+        <h3 class="font-bold text-slate-900 text-lg group-hover:text-blue-700 transition">Unggah Materi</h3>
+        <p class="text-slate-500 text-xs sm:text-sm mt-1 mb-4 leading-relaxed">Bagikan modul, video, atau bahan latihan pada sesi ekskul.</p>
+      </div>
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-blue-700 font-bold text-xs uppercase tracking-wider">
+        <span>Kelola Materi</span>
+        <i class="fa-solid fa-arrow-right group-hover:translate-x-1.5 transition-transform duration-200"></i>
+      </div>
+    </a>
+
+    <!-- Card 4: Input Capaian -->
+    <a href="{{ url_for('pembina.daftar_sesi', ekskul_id=ekskul_list[0].id) if ekskul_list else '#' }}" class="card-timbul p-6 flex flex-col justify-between group cursor-pointer">
+      <div>
+        <div class="w-14 h-14 bg-gradient-to-br from-purple-50 to-purple-100/80 rounded-2xl flex items-center justify-center text-purple-700 text-2xl mb-4 badge-icon-timbul group-hover:scale-105 transition-transform duration-200">
+          <i class="fa-solid fa-award"></i>
+        </div>
+        <h3 class="font-bold text-slate-900 text-lg group-hover:text-purple-700 transition">Input Capaian / Nilai</h3>
+        <p class="text-slate-500 text-xs sm:text-sm mt-1 mb-4 leading-relaxed">Berikan penilaian perkembangan bakat dan catatan capaian rapor.</p>
+      </div>
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-purple-700 font-bold text-xs uppercase tracking-wider">
+        <span>Input Nilai</span>
+        <i class="fa-solid fa-arrow-right group-hover:translate-x-1.5 transition-transform duration-200"></i>
+      </div>
+    </a>
+  </div>
+
+  <!-- Daftar Ekskul yang Diampu Timbul -->
+  <div class="card-timbul p-6 sm:p-8">
+    <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+      <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2">
+        <i class="fa-solid fa-users text-teal-700"></i>
+        <span>Cabang Ekstrakurikuler yang Diampu</span>
+      </h3>
+    </div>
+    {% if ekskul_list %}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {% for ekskul in ekskul_list %}
+      <div class="stat-timbul p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="font-bold text-slate-900 text-base">{{ ekskul.name }}</h4>
+            <span class="text-xs bg-teal-50 text-teal-700 font-bold px-2.5 py-1 rounded-md border border-teal-100">
+              {{ ekskul.current_count() }}/{{ ekskul.quota }} Kuota
+            </span>
+          </div>
+          <p class="text-slate-500 text-xs leading-relaxed mb-4">{{ ekskul.description or 'Tidak ada deskripsi.' }}</p>
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-teal-700">
+          <a href="{{ url_for('pembina.daftar_anggota', ekskul_id=ekskul.id) }}" class="hover:underline flex items-center gap-1">
+            <i class="fa-solid fa-users text-[10px]"></i> Anggota
+          </a>
+          <a href="{{ url_for('pembina.daftar_sesi', ekskul_id=ekskul.id) }}" class="hover:underline flex items-center gap-1">
+            <i class="fa-solid fa-calendar-check text-[10px]"></i> Sesi Pertemuan &rarr;
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-slate-500 text-center py-8">Anda belum ditugaskan sebagai pembina ekskul.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

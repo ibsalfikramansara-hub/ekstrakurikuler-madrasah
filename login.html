@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — Ekstrakurikuler MAN 1 Jepara</title>
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Poppins","Segoe UI",Arial,sans-serif}
+body{min-height:100vh;display:flex;background:#eef3ff}
+/* ============ PANEL KIRI (biru) ============ */
+.left{width:55%;background:linear-gradient(160deg,#0a2f5c 0%,#0e4d8f 55%,#123a63 100%);color:#fff;padding:56px 60px;display:flex;flex-direction:column;align-items:center;position:relative;overflow:hidden}
+.left::before{content:"🎓";position:absolute;font-size:340px;opacity:.05;top:120px;left:50%;transform:translateX(-50%)}
+.logo{width:92px;height:92px;border-radius:26px;background:#fff;display:flex;justify-content:center;align-items:center;font-size:48px;box-shadow:0 14px 34px rgba(0,0,0,.35);position:relative;z-index:1}
+.left h1{font-size:34px;letter-spacing:1px;margin:22px 0 8px;position:relative;z-index:1;text-align:center}
+.left .tagline{font-size:14.5px;opacity:.85;text-align:center;position:relative;z-index:1}
+.info-card{margin-top:26px;width:100%;max-width:620px;background:#f3e8c3;border-radius:14px;padding:20px 24px;color:#3d3220;box-shadow:0 10px 26px rgba(0,0,0,.25);position:relative;z-index:1}
+.info-card small{font-size:12.5px;color:#6b5f3f}
+.info-card strong{display:block;font-size:16.5px;margin:4px 0}
+.info-card p{font-size:12.5px;color:#6b5f3f}
+.badge-open{display:inline-block;margin-top:10px;background:#0b7a3e;color:#fff;font-size:12.5px;font-weight:700;padding:7px 16px;border-radius:20px}
+.steps{margin-top:30px;width:100%;max-width:620px;display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+.step{flex:1;text-align:center;position:relative}
+.step .circle{width:58px;height:58px;border-radius:50%;background:#fff;color:#0e4d8f;display:flex;justify-content:center;align-items:center;font-size:24px;margin:0 auto;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.step p{font-size:10.5px;margin-top:8px;line-height:1.5;opacity:.9}
+.step:not(:last-child)::after{content:"›";position:absolute;top:14px;right:-12px;font-size:26px;opacity:.6}
+.mini-grid{margin-top:28px;width:100%;max-width:620px;display:grid;grid-template-columns:1fr 1fr;gap:14px;position:relative;z-index:1}
+.mini{background:#f3e8c3;color:#3d3220;border-radius:12px;padding:16px 18px;display:flex;gap:12px;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.mini .ic{width:38px;height:38px;border-radius:50%;background:#fff;display:flex;justify-content:center;align-items:center;font-size:18px;flex-shrink:0}
+.mini strong{font-size:13px}
+.mini p{font-size:11.5px;color:#6b5f3f;margin-top:4px;line-height:1.55}
+/* ============ PANEL KANAN ============ */
+.right{width:45%;background:#eef3ff;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:40px 30px;position:relative;overflow:hidden}
+.doodle{position:absolute;color:#c9d8f5;font-size:56px;opacity:.55;user-select:none}
+.login-card{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:36px 34px;box-shadow:0 18px 50px rgba(30,80,160,.16);position:relative;z-index:2}
+.login-card h2{font-size:26px;text-align:center;color:#14213d}
+.login-card .sub{font-size:12.5px;color:#8a94a6;text-align:center;margin:6px 0 24px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:700;color:#2b2f3a;margin-bottom:7px}
+.inp{position:relative}
+.inp .lead{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#9aa3b2;font-size:16px}
+.inp input,.inp select{width:100%;padding:13px 14px 13px 42px;border:1.5px solid #e3e8f0;border-radius:12px;outline:none;font-size:13.5px;background:#fbfcff;transition:.2s;color:#2b2f3a}
+.inp input:focus,.inp select:focus{border-color:#2f80ed;background:#fff;box-shadow:0 0 0 3px rgba(47,128,237,.12)}
+.inp .eye{position:absolute;right:14px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:17px;color:#9aa3b2;user-select:none}
+.remember{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#5b6472;margin:2px 0 18px}
+.remember input{accent-color:#2f80ed;width:15px;height:15px}
+.login-btn{width:100%;border:none;border-radius:12px;padding:13px;background:linear-gradient(90deg,#1a4fc4,#2f9be8);color:#fff;font-size:15px;font-weight:800;cursor:pointer;transition:.25s}
+.login-btn small{display:block;font-size:11px;font-weight:400;opacity:.85;margin-top:2px}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(26,79,196,.35)}
+.login-btn:disabled{opacity:.6;cursor:wait;transform:none}
+.divider{text-align:center;font-size:12.5px;color:#8a94a6;margin:18px 0 10px}
+.buat{width:100%;background:#fff;border:1.5px solid #c9d4f2;color:#1a4fc4;border-radius:12px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;transition:.2s}
+.buat:hover{background:#f0f5ff}
+.message{margin-top:14px;text-align:center;font-size:12.5px;font-weight:700;display:none;padding:10px;border-radius:10px}
+.message.err{display:block;background:#fef2f2;color:#b91c1c}
+.message.ok{display:block;background:#ecfdf5;color:#047857}
+.message.info{display:block;background:#eff6ff;color:#1d4ed8}
+.demo-box{display:none;margin-top:14px;background:#f0f7ff;border:1px dashed #2f80ed;border-radius:10px;padding:12px;font-size:12px;color:#1e3a5f;line-height:2}
+.demo-box.show{display:block}
+.demo-box code{background:#fff;border:1px solid #bfd6f8;border-radius:6px;padding:1px 7px;cursor:pointer}
+.demo-box .pembina-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:5px}
+.demo-box .pembina-grid code{text-align:center;font-size:11px}
+.copyright{margin-top:22px;font-size:12px;color:#8a94a6;position:relative;z-index:2}
+@media(max-width:900px){body{flex-direction:column}.left,.right{width:100%}.left{padding:44px 24px}.steps{flex-wrap:wrap;gap:14px}.step{flex:1 1 28%}.step:not(:last-child)::after{display:none}.mini-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ================= PANEL KIRI ================= -->
+<div class="left">
+  <div class="logo">🎓</div>
+  <h1>EKSTRAKURIKULER MAN 1 JEPARA</h1>
+  <p class="tagline">Jadwal, Absensi, Materi &amp; Capaian — cepat, transparan, dan paperless.</p>
+
+  <div class="info-card">
+    <small>🗓️ Jadwal Kegiatan Rutin</small>
+    <strong>Senin s.d. Sabtu • 14.00 – 17.00</strong>
+    <p>10 Ekstrakurikuler aktif • Lapangan, Lab IPA, Ruang Seni &amp; Masjid MAN 1 Jepara</p>
+    <span class="badge-open">🔓 Pendaftaran Ekskul Dibuka</span>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="circle">📝</div><p>Daftar ekskul pilihanmu secara online</p></div>
+    <div class="step"><div class="circle">📅</div><p>Ikuti jadwal kegiatan tiap pekan</p></div>
+    <div class="step"><div class="circle">✅</div><p>Absensi tercatat tiap sesi</p></div>
+    <div class="step"><div class="circle">📄</div><p>Materi &amp; capaian terdokumentasi</p></div>
+    <div class="step"><div class="circle">🏆</div><p>Pantau prestasi &amp; laporan</p></div>
+  </div>
+
+  <div class="mini-grid">
+    <div class="mini"><div class="ic">📢</div><div><strong>Announcement</strong><p>Pramuka, Futsal &amp; English Club membuka kuota semester Ganjil 2026/2027.</p></div></div>
+    <div class="mini"><div class="ic">👤</div><div><strong>Verifikasi</strong><p>Pendaftaran diverifikasi Koordinator agar resmi tercatat sebagai anggota.</p></div></div>
+  </div>
+</div>
+
+<!-- ================= PANEL KANAN ================= -->
+<div class="right">
+  <span class="doodle" style="top:6%;left:8%">📖</span>
+  <span class="doodle" style="top:4%;right:12%">✏️</span>
+  <span class="doodle" style="top:22%;right:6%">🎓</span>
+  <span class="doodle" style="top:34%;left:4%">🔍</span>
+  <span class="doodle" style="bottom:26%;right:8%">🌐</span>
+  <span class="doodle" style="bottom:8%;left:10%">📏</span>
+  <span class="doodle" style="bottom:12%;right:20%">✚</span>
+  <span class="doodle" style="top:48%;right:3%">📖</span>
+
+  <div class="login-card">
+    <h2>Selamat Datang</h2>
+    <p class="sub">Login dengan Username/NIS dan Kata Sandi Anda</p>
+    <form id="loginForm" autocomplete="off">
+      <div class="field">
+        <label>Username / NIS</label>
+        <div class="inp"><span class="lead">👤</span><input type="text" id="username" placeholder="cth: siswa" required></div>
+      </div>
+      <div class="field">
+        <label>Kata Sandi</label>
+        <div class="inp"><span class="lead">🔒</span><input type="password" id="password" placeholder="Kata sandi" required><span class="eye" id="eye">👁️</span></div>
+      </div>
+      <div class="field">
+        <label>Login Sebagai</label>
+        <div class="inp"><span class="lead">🎭</span>
+          <select id="role" required>
+            <option value="">-- Pilih Role --</option>
+            <option value="siswa">Siswa</option>
+            <option value="pembina">Pembina / Pelatih</option>
+            <option value="koordinator">Koordinator Ekstrakurikuler</option>
+            <option value="wali">Wali Kelas</option>
+            <option value="admin">Admin</option>
+            <option value="kepala">Kepala Madrasah</option>
+            <option value="orangtua">Orang Tua / Wali Murid</option>
+          </select>
+        </div>
+      </div>
+      <label class="remember"><input type="checkbox" id="remember"> Ingatkan Saya</label>
+      <button type="submit" class="login-btn" id="loginBtn">Login →<small>Login ke Sistem.</small></button>
+      <div class="message" id="message"></div>
+      <p class="divider">Belum punya akun?</p>
+      <button type="button" class="buat" id="buatBtn">👤+ Buat Akun</button>
+      <div class="demo-box" id="demoBox">
+        <b>🔑 Akun demo — klik untuk isi otomatis:</b><br>
+        <code data-u="siswa" data-p="siswa123" data-r="siswa">siswa / siswa123</code><br>
+        <code data-u="koordinator" data-p="koor123" data-r="koordinator">koordinator / koor123</code><br>
+        <code data-u="wali" data-p="wali123" data-r="wali">wali / wali123</code><br>
+        <code data-u="admin" data-p="admin123" data-r="admin">admin / admin123</code><br>
+        <code data-u="kepala" data-p="kepala123" data-r="kepala">kepala / kepala123</code><br>
+        <code data-u="ortu" data-p="ortu123" data-r="orangtua">ortu / ortu123</code><br>
+        <b style="display:block;margin-top:8px">👩‍🏫 Pembina (satu per ekskul — password sama <code style="padding:0;border:0;background:none">pembina123</code>):</b>
+        <div class="pembina-grid">
+          <code data-u="pembina" data-p="pembina123" data-r="pembina">Pramuka</code>
+          <code data-u="pembina_pmr" data-p="pembina123" data-r="pembina">PMR</code>
+          <code data-u="pembina_futsal" data-p="pembina123" data-r="pembina">Futsal</code>
+          <code data-u="pembina_english" data-p="pembina123" data-r="pembina">English</code>
+          <code data-u="pembina_paskibra" data-p="pembina123" data-r="pembina">Paskibra</code>
+          <code data-u="pembina_musik" data-p="pembina123" data-r="pembina">Seni Musik</code>
+          <code data-u="pembina_kir" data-p="pembina123" data-r="pembina">KIR</code>
+          <code data-u="pembina_jurnal" data-p="pembina123" data-r="pembina">Jurnalistik</code>
+          <code data-u="pembina_rohis" data-p="pembina123" data-r="pembina">Rohis</code>
+          <code data-u="pembina_voli" data-p="pembina123" data-r="pembina">Voli</code>
+        </div>
+      </div>
+    </form>
+  </div>
+  <p class="copyright">© 2026 MAN 1 JEPARA</p>
+</div>
+
+<script src="assets/js/db.js"></script>
+<script src="assets/js/auth.js"></script>
+<script>
+(function(){
+  var pw=document.getElementById('password'),eye=document.getElementById('eye');
+  eye.onclick=function(){pw.type=pw.type==='password'?'text':'password';eye.textContent=pw.type==='password'?'👁️':'🙈';};
+  document.getElementById('buatBtn').onclick=function(){
+    document.getElementById('demoBox').classList.toggle('show');
+  };
+  document.querySelectorAll('.demo-box code[data-u]').forEach(function(c){
+    c.onclick=function(){
+      document.getElementById('username').value=c.dataset.u;
+      pw.value=c.dataset.p;
+      document.getElementById('role').value=c.dataset.r;
+      appToast('Akun demo terisi: '+c.dataset.u);
+    };
+  });
+  var s=EkskulDB.getSession();
+  if(s){
+    var map={siswa:'siswa.html',pembina:'pembina.html',koordinator:'koordinatorekstra.html',wali:'walikelas.html',admin:'admin.html',kepala:'kepal.html',orangtua:'walimurid.html'};
+    if(map[s.role]) location.replace(map[s.role]);
+  }
+  document.getElementById('loginForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var u=document.getElementById('username').value.trim(),
+        p=pw.value,r=document.getElementById('role').value,
+        msg=document.getElementById('message'),btn=document.getElementById('loginBtn'),
+        remember=document.getElementById('remember').checked;
+    msg.className='message';
+    if(!u||!p||!r){msg.className='message err';msg.textContent='⚠️ Semua data harus diisi!';return;}
+    btn.disabled=true;
+    msg.className='message info';msg.textContent='⏳ Memproses login...';
+    setTimeout(function(){
+      var res=EkskulDB.login(u,p,r);
+      if(!res.ok){msg.className='message err';msg.textContent='❌ '+res.msg;btn.disabled=false;return;}
+      EkskulDB.setSession(res.user,remember);
+      msg.className='message ok';msg.textContent='✓ Login berhasil! Mengalihkan...';
+      var map={siswa:'siswa.html',pembina:'pembina.html',koordinator:'koordinatorekstra.html',wali:'walikelas.html',admin:'admin.html',kepala:'kepal.html',orangtua:'walimurid.html'};
+      setTimeout(function(){location.href=map[r]||'siswa.html';},700);
+    },600);
+  });
+})();
+</script>
+</body>
+</html>

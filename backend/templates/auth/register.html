@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Daftar Akun — Sistem Ekstrakurikuler{% endblock %}
+{% block content %}
+<div class="max-w-xl mx-auto px-4 py-8">
+  <div class="mb-4">
+    <a href="{{ url_for('auth.login') }}" class="inline-flex items-center gap-2 text-teal-700 hover:text-teal-900 text-sm font-semibold transition py-1.5 px-3 rounded-lg hover:bg-teal-50">
+      <i class="fa-solid fa-arrow-left"></i> Kembali ke Halaman Login
+    </a>
+  </div>
+
+  <div class="bg-white rounded-3xl shadow-xl p-6 sm:p-8 border border-slate-100">
+    <div class="text-center mb-6">
+      <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center text-xl mx-auto mb-3 shadow-inner">
+        <i class="fa-solid fa-user-plus"></i>
+      </div>
+      <h2 class="text-2xl font-bold text-slate-900">Buat Akun Baru</h2>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1">Lengkapi data di bawah ini untuk mendaftar akun</p>
+    </div>
+
+    <form method="POST" class="space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <i class="fa-solid fa-user text-sm"></i>
+          </span>
+          <input type="text" name="username" required
+                 class="w-full pl-10 pr-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 transition"
+                 placeholder="Contoh: siswa01">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Lengkap</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <i class="fa-solid fa-signature text-sm"></i>
+          </span>
+          <input type="text" name="name" required
+                 class="w-full pl-10 pr-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 transition"
+                 placeholder="Nama lengkap sesuai data madrasah">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Peran / Role</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <i class="fa-solid fa-id-badge text-sm"></i>
+          </span>
+          <select name="role" id="registerRole" required onchange="handleRoleChange(this.value)"
+                  class="w-full pl-10 pr-9 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 transition appearance-none cursor-pointer">
+            <option value="siswa">🎓 Siswa</option>
+            <option value="orangtua">👨‍👩‍👧 Orang Tua / Wali Murid</option>
+          </select>
+          <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
+            <i class="fa-solid fa-chevron-down text-xs"></i>
+          </span>
+        </div>
+      </div>
+
+      <div id="nisField">
+        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">NIS (Nomor Induk Siswa)</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <i class="fa-solid fa-id-card text-sm"></i>
+          </span>
+          <input type="text" name="nis"
+                 class="w-full pl-10 pr-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 transition"
+                 placeholder="Nomor Induk Siswa">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <i class="fa-solid fa-lock text-sm"></i>
+          </span>
+          <input type="password" name="password" required
+                 class="w-full pl-10 pr-4 py-2.5 sm:py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 transition"
+                 placeholder="Minimal 6 karakter">
+        </div>
+      </div>
+
+      <button type="submit" class="w-full mt-3 bg-gradient-to-r from-teal-700 to-teal-800 hover:from-teal-800 hover:to-teal-900 text-white font-bold py-3 sm:py-3.5 rounded-xl text-sm sm:text-base shadow-lg shadow-teal-700/20 active:scale-[0.99] transition duration-150">
+        Daftar Akun Baru
+      </button>
+    </form>
+
+    <p class="text-center text-xs sm:text-sm text-slate-500 mt-6 pt-5 border-t border-slate-100">
+      Sudah memiliki akun? <a href="{{ url_for('auth.login') }}" class="text-teal-700 font-bold hover:underline">Masuk di sini</a>
+    </p>
+  </div>
+</div>
+
+<script>
+  function handleRoleChange(role) {
+    const nisField = document.getElementById('nisField');
+    if (role === 'orangtua') {
+      nisField.style.display = 'none';
+    } else {
+      nisField.style.display = 'block';
+    }
+  }
+</script>
+{% endblock %}

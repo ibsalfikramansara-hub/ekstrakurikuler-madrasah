@@ -1,0 +1,73 @@
+# =============================================================================
+# GITIGNORE - SISTEM MANAJEMEN EKSTRAKURIKULER MADRASAH
+# Menjaga keamanan data sensitif dan file sementara
+# =============================================================================
+
+# Berkas Konfigurasi Sensitif & Kunci Rahasia
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Python Cache & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments
+venv/
+env/
+ENV/
+.venv/
+env.bak/
+venv.bak/
+
+# Database Lokal (SQLite / DB Files)
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+ekskul.db
+instance/
+!instance/.gitkeep
+
+# File Upload Pengguna (Bahan materi & foto)
+backend/static/uploads/*
+!backend/static/uploads/.gitkeep
+
+# Testing, Scratch & Logs
+scratch/
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Vercel & Cloud CLI
+.vercel/
+
+# Editor & OS Temporary Files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+Thumbs.db
+Desktop.ini
+.DS_Store

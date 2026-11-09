@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Jadwal Kegiatan{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+  <a href="{{ url_for('dashboard_by_role', role=user.role) }}" class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
+    <i class="fa fa-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="card-timbul p-6 sm:p-8">
+    <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Jadwal Seluruh Ekstrakurikuler</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">Agenda mingguan, waktu latihan, dan lokasi pelaksanaan.</p>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto rounded-2xl border border-slate-100">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-50/80 text-slate-600 font-semibold text-xs uppercase tracking-wider border-b border-slate-100">
+          <tr>
+            <th class="py-3.5 px-4">Ekskul</th>
+            <th class="py-3.5 px-4">Hari</th>
+            <th class="py-3.5 px-4">Waktu</th>
+            <th class="py-3.5 px-4">Lokasi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 font-normal">
+          {% for j in jadwal_list %}
+          <tr class="hover:bg-slate-50/70 transition">
+            <td class="py-3.5 px-4 font-bold text-slate-900">{{ j.ekskul }}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-100">
+                {{ j.day }}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-slate-700 font-medium">{{ j.start }} – {{ j.end }} WIB</td>
+            <td class="py-3.5 px-4 text-slate-600">{{ j.location }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if jadwal_list|length == 0 %}
+    <div class="text-center py-12">
+      <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-2xl mx-auto mb-4">📅</div>
+      <p class="text-gray-500">Belum ada jadwal kegiatan.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

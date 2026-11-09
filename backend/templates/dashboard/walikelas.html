@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Wali Kelas{% endblock %}
+
+{% block mobile_nav %}
+<a href="{{ url_for('dashboard_by_role', role=user.role) }}" class="flex items-center gap-3 px-4 py-3 bg-teal-50 rounded-xl text-teal-700 font-medium hover:bg-teal-100 transition">
+  <i class="fa fa-home"></i> Beranda
+</a>
+<a href="{{ url_for('walikelas.daftar_siswa') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 font-medium hover:bg-gray-100 transition">
+  <i class="fa fa-users"></i> Daftar Siswa
+</a>
+<a href="{{ url_for('walikelas.unduh_laporan') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 font-medium hover:bg-gray-100 transition">
+  <i class="fa fa-download"></i> Unduh Laporan
+</a>
+{% endblock %}
+
+{% block desktop_user_info %}
+<span class="text-teal-100 text-sm hidden sm:block">{{ user.username }} (Wali Kelas)</span>
+<a href="{{ url_for('auth.logout') }}" class="text-teal-100 hover:text-white px-4 py-2 rounded-lg bg-teal-600/30 text-sm font-medium transition">Keluar</a>
+{% endblock %}
+
+{% block mobile_user_info %}
+<span class="text-teal-100 text-sm font-medium">{{ user.username }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <!-- Welcome Card Timbul -->
+  <div class="card-timbul p-6 sm:p-8 mb-8">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold uppercase tracking-wider mb-2 border border-amber-100">
+          <i class="fa-solid fa-chalkboard-user"></i> Portal Wali Kelas
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Dashboard Wali Kelas</h2>
+        <p class="text-teal-700 font-medium text-sm mt-1">Pantau keikutsertaan ekskul, rekap absensi, dan nilai capaian santri kelas Anda.</p>
+      </div>
+      <a href="{{ url_for('walikelas.unduh_laporan') }}" class="inline-flex items-center gap-2 bg-gradient-to-r from-teal-700 to-teal-800 hover:from-teal-800 hover:to-teal-900 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-teal-700/20 active:scale-95 transition">
+        <i class="fa-solid fa-file-excel text-xs"></i>
+        <span>Unduh Laporan Excel</span>
+      </a>
+    </div>
+  </div>
+
+  {% if kelas %}
+  <!-- Stats Row Timbul -->
+  <div class="card-timbul p-6 sm:p-8 mb-8">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-6 pb-4 border-b border-slate-100">
+      <div>
+        <h3 class="font-extrabold text-slate-900 text-xl flex items-center gap-2">
+          <i class="fa-solid fa-school text-teal-700"></i>
+          <span>Kelas {{ kelas.name }}</span>
+        </h3>
+        <p class="text-slate-500 text-xs mt-0.5">Wali Kelas: <strong class="text-slate-700">{{ user.username }}</strong></p>
+      </div>
+      <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-xs font-bold">Rombel Aktif</span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="stat-timbul p-6">
+        <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Total Siswa Kelas</p>
+        <div class="flex items-baseline justify-between mt-2">
+          <h3 class="text-3xl font-extrabold text-teal-700">{{ total_siswa }}</h3>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-teal-50 text-teal-700 border border-teal-100">Santri</span>
+        </div>
+      </div>
+      <div class="stat-timbul p-6">
+        <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Ikut Ekstrakurikuler</p>
+        <div class="flex items-baseline justify-between mt-2">
+          <h3 class="text-3xl font-extrabold text-blue-700">{{ total_ikut_ekskul }}</h3>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 border border-blue-100">Aktif</span>
+        </div>
+      </div>
+      <div class="stat-timbul p-6">
+        <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Belum Mengikuti</p>
+        <div class="flex items-baseline justify-between mt-2">
+          <h3 class="text-3xl font-extrabold text-purple-700">{{ total_siswa - total_ikut_ekskul }}</h3>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-purple-50 text-purple-700 border border-purple-100">Santri</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Siswa Timbul -->
+  <div class="card-timbul p-6 sm:p-8">
+    <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+      <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2">
+        <i class="fa-solid fa-users text-teal-700"></i>
+        <span>Daftar Siswa Kelas {{ kelas.name }}</span>
+      </h3>
+    </div>
+    {% if siswa_list %}
+    <div class="overflow-x-auto rounded-2xl border border-slate-100">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-50/80 text-slate-600 font-semibold text-xs uppercase tracking-wider border-b border-slate-100">
+          <tr>
+            <th class="py-3 px-4">NIS</th>
+            <th class="py-3 px-4">Nama Lengkap</th>
+            <th class="py-3 px-4">Ekskul yang Diikuti</th>
+            <th class="py-3 px-4 text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for s in siswa_list %}
+          {% set regs = s.registrations.filter_by(status='approved').all() %}
+          <tr class="hover:bg-slate-50/70 transition">
+            <td class="py-3.5 px-4 font-bold text-slate-900">{{ s.nis }}</td>
+            <td class="py-3.5 px-4 font-semibold text-slate-800">{{ s.name }}</td>
+            <td class="py-3.5 px-4 text-slate-600">
+              {% if regs %}
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-teal-50 text-teal-700 text-xs font-medium border border-teal-100">
+                  {{ regs|map(attribute='extracurricular.name')|join(', ') }}
+                </span>
+              {% else %}
+                <span class="text-xs text-slate-400 italic">Belum terdaftar</span>
+              {% endif %}
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <a href="{{ url_for('walikelas.detail_siswa', student_id=s.id) }}"
+                 class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200/60 transition">
+                <span>Rincian</span>
+                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-slate-500 text-center py-8">Belum ada data siswa di kelas ini.</p>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="card-timbul bg-amber-50/50 border-amber-200 p-8 text-center">
+    <div class="w-14 h-14 bg-amber-100 rounded-2xl flex items-center justify-center text-amber-700 text-2xl mx-auto mb-3">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+    <h3 class="font-bold text-amber-900 text-lg mb-1">Belum Ada Kelas yang Diampu</h3>
+    <p class="text-amber-700 text-sm">Akun Anda belum ditetapkan sebagai wali kelas pada rombel aktif. Silakan hubungi bagian Tata Usaha / Admin.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

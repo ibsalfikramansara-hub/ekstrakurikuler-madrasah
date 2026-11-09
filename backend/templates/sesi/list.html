@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Daftar Sesi - {{ ekskul.name }}{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+  <a href="{{ url_for('pembina.dashboard') }}" class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
+    <i class="fa fa-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="bg-white rounded-3xl shadow-elegant p-6 border border-gray-100">
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h2 class="text-2xl font-bold text-gray-900">Daftar Sesi</h2>
+        <p class="text-teal-600 font-medium">{{ ekskul.name }}</p>
+      </div>
+      <a href="{{ url_for('pembina.buka_sesi') }}" class="bg-teal-600 text-white px-6 py-3 rounded-xl text-sm font-semibold hover:bg-teal-700 transition">
+        <i class="fa fa-plus mr-2"></i> Buat Sesi Baru
+      </a>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead>
+          <tr class="border-b border-gray-100">
+            <th class="pb-3 text-gray-500 font-medium">Tanggal</th>
+            <th class="pb-3 text-gray-500 font-medium">Status</th>
+            <th class="pb-3 text-gray-500 font-medium">Dibuka Oleh</th>
+            <th class="pb-3 text-gray-500 font-medium">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          {% for s in sessions %}
+          <tr class="hover:bg-gray-50 transition">
+            <td class="py-3 text-gray-800 font-medium">{{ s.date.strftime('%d/%m/%Y') if s.date else '-' }}</td>
+            <td class="py-3">
+              <span class="px-2 py-1 rounded text-xs font-semibold {% if s.status == 'dibuka' %}bg-teal-100 text-teal-700{% elif s.status == 'selesai' %}bg-green-100 text-green-700{% else %}bg-gray-100 text-gray-600{% endif %}">
+                {{ s.status|upper }}
+              </span>
+            </td>
+            <td class="py-3 text-gray-800">{{ s.opener.username if s.opener else '-' }}</td>
+            <td class="py-3">
+              {% if s.status == 'dibuka' %}
+              <a href="{{ url_for('pembina.absensi', session_id=s.id) }}" class="text-teal-600 text-sm font-semibold mr-3 hover:underline">Absensi</a>
+              <a href="{{ url_for('pembina.input_materi', session_id=s.id) }}" class="text-blue-600 text-sm font-semibold mr-3 hover:underline">Materi</a>
+              <a href="{{ url_for('pembina.input_capaian', session_id=s.id) }}" class="text-purple-600 text-sm font-semibold hover:underline">Capaian</a>
+              <form method="POST" action="{{ url_for('pembina.tutup_sesi', session_id=s.id) }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="text-red-600 text-sm font-semibold hover:underline" onclick="return confirm('Tutup sesi ini?')">Tutup</button>
+              </form>
+              {% else %}
+              <span class="text-gray-400 text-sm">Selesai</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if sessions|length == 0 %}
+    <div class="text-center py-12">
+      <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-2xl mx-auto mb-4">📅</div>
+      <p class="text-gray-500">Belum ada sesi kegiatan.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

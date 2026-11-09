@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Detail Siswa - {{ siswa.name }}{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+  <a href="{{ url_for('walikelas.dashboard') }}" class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
+    <i class="fa fa-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="bg-white rounded-3xl shadow-elegant p-6 border border-gray-100">
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h2 class="text-2xl font-bold text-gray-900">Detail Siswa</h2>
+        <p class="text-gray-600 text-sm">{{ siswa.name }} ({{ siswa.nis }})</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div class="bg-teal-50 rounded-2xl p-6">
+        <p class="text-teal-600 text-sm font-medium">NIS</p>
+        <h3 class="text-2xl font-bold text-teal-900">{{ siswa.nis }}</h3>
+      </div>
+      <div class="bg-blue-50 rounded-2xl p-6">
+        <p class="text-blue-600 text-sm font-medium">NISN</p>
+        <h3 class="text-2xl font-bold text-blue-900">{{ siswa.nisn or '-' }}</h3>
+      </div>
+      <div class="bg-purple-50 rounded-2xl p-6">
+        <p class="text-purple-600 text-sm font-medium">Kelas</p>
+        <h3 class="text-2xl font-bold text-purple-900">{{ siswa.kelas.name if siswa.kelas else '-' }}</h3>
+      </div>
+    </div>
+
+    <!-- Ekskul yang Diikuti -->
+    <div class="mb-8">
+      <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <i class="fa fa-list text-teal-600"></i> Ekskul yang Diikuti
+      </h3>
+      {% if registrations %}
+      <div class="space-y-3">
+        {% for r in registrations %}
+        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl border border-gray-100">
+          <span class="font-medium text-gray-800">{{ r.extracurricular.name }}</span>
+          <span class="bg-teal-100 text-teal-700 px-3 py-1 rounded-full text-xs font-semibold">Aktif</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-gray-500 text-center py-6">Belum mengikuti ekskul.</p>
+      {% endif %}
+    </div>
+
+    <!-- Absensi -->
+    <div class="mb-8">
+      <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <i class="fa fa-clipboard text-blue-600"></i> Riwayat Absensi
+      </h3>
+      {% if attendances %}
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-gray-100">
+              <th class="pb-3 text-gray-500 font-medium">Tanggal</th>
+              <th class="pb-3 text-gray-500 font-medium">Ekskul</th>
+              <th class="pb-3 text-gray-500 font-medium">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-50">
+            {% for att, sesi, ekskul in attendances %}
+            <tr>
+              <td class="py-3 text-gray-800">{{ sesi.date.strftime('%d/%m/%Y') if sesi.date else '-' }}</td>
+              <td class="py-3 text-gray-800">{{ ekskul.name }}</td>
+              <td class="py-3">
+                <span class="px-2 py-1 rounded text-xs font-semibold {% if att.status == 'hadir' %}bg-green-100 text-green-700{% elif att.status == 'alpa' %}bg-red-100 text-red-700{% else %}bg-amber-100 text-amber-700{% endif %}">
+                  {{ att.status|upper }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-gray-500 text-center py-6">Belum ada data absensi.</p>
+      {% endif %}
+    </div>
+
+    <!-- Capaian -->
+    <div>
+      <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <i class="fa fa-trophy text-purple-600"></i> Capaian / Penilaian
+      </h3>
+      {% if achievements %}
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-gray-100">
+              <th class="pb-3 text-gray-500 font-medium">Tanggal</th>
+              <th class="pb-3 text-gray-500 font-medium">Skor</th>
+              <th class="pb-3 text-gray-500 font-medium">Level</th>
+              <th class="pb-3 text-gray-500 font-medium">Catatan</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-50">
+            {% for ach in achievements %}
+            <tr>
+              <td class="py-3 text-gray-800">{{ ach.recorded_at.strftime('%d/%m/%Y') if ach.recorded_at else '-' }}</td>
+              <td class="py-3 text-gray-800">{{ "%.1f"|format(ach.score) if ach.score else '-' }}</td>
+              <td class="py-3 text-gray-800">{{ ach.level or '-' }}</td>
+              <td class="py-3 text-gray-800 text-sm">{{ ach.notes or '-' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-gray-500 text-center py-6">Belum ada data capaian.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Koordinator{% endblock %}
+
+{% block mobile_nav %}
+<a href="{{ url_for('dashboard_by_role', role=user.role) }}" class="flex items-center gap-3 px-4 py-3 bg-teal-50 rounded-xl text-teal-700 font-medium hover:bg-teal-100 transition">
+  <i class="fa fa-home"></i> Beranda
+</a>
+<a href="{{ url_for('koordinator.manajemen_ekskul') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 font-medium hover:bg-gray-100 transition">
+  <i class="fa fa-school"></i> Manajemen Ekskul
+</a>
+<a href="{{ url_for('koordinator.manajemen_jadwal') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 font-medium hover:bg-gray-100 transition">
+  <i class="fa fa-calendar"></i> Jadwal
+</a>
+<a href="{{ url_for('koordinator.persetujuan_pendaftaran') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 font-medium hover:bg-gray-100 transition">
+  <i class="fa fa-check"></i> Persetujuan
+</a>
+<a href="{{ url_for('koordinator.manajemen_pembina') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 font-medium hover:bg-gray-100 transition">
+  <i class="fa fa-user-tie"></i> Pembina
+</a>
+<a href="{{ url_for('koordinator.rekap_laporan') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 font-medium hover:bg-gray-100 transition">
+  <i class="fa fa-chart-bar"></i> Laporan
+</a>
+{% endblock %}
+
+{% block desktop_user_info %}
+<span class="text-teal-100 text-sm hidden sm:block">{{ user.username }} (Koordinator)</span>
+<a href="{{ url_for('auth.logout') }}" class="text-teal-100 hover:text-white px-4 py-2 rounded-lg bg-teal-600/30 text-sm font-medium transition">Keluar</a>
+{% endblock %}
+
+{% block mobile_user_info %}
+<span class="text-teal-100 text-sm font-medium">{{ user.username }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <!-- Welcome Card Timbul -->
+  <div class="card-timbul p-6 sm:p-8 mb-8">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-bold uppercase tracking-wider mb-2 border border-teal-100">
+          <i class="fa-solid fa-user-gear"></i> Portal Koordinator Ekstrakurikuler
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Dashboard Koordinator</h2>
+        <p class="text-teal-700 font-medium text-sm mt-1">Pusat kendali pendaftaran santri, penjadwalan terpadu, dan pembagian tugas pembina.</p>
+      </div>
+      <a href="{{ url_for('koordinator.persetujuan_pendaftaran') }}" class="inline-flex items-center gap-2 bg-gradient-to-r from-teal-700 to-teal-800 hover:from-teal-800 hover:to-teal-900 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-teal-700/20 active:scale-95 transition">
+        <i class="fa-solid fa-clipboard-check text-xs"></i>
+        <span>Persetujuan Pendaftaran</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats Row Timbul -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+    <div class="stat-timbul p-6">
+      <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Total Ekskul</p>
+      <div class="flex items-baseline justify-between mt-2">
+        <h3 class="text-3xl font-extrabold text-teal-700">{{ total_ekskul }}</h3>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-teal-50 text-teal-700 border border-teal-100">Cabang</span>
+      </div>
+    </div>
+    <div class="stat-timbul p-6">
+      <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Total Pendaftar</p>
+      <div class="flex items-baseline justify-between mt-2">
+        <h3 class="text-3xl font-extrabold text-blue-700">{{ total_pendaftaran }}</h3>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 border border-blue-100">Berkas</span>
+      </div>
+    </div>
+    <div class="stat-timbul p-6">
+      <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Disetujui</p>
+      <div class="flex items-baseline justify-between mt-2">
+        <h3 class="text-3xl font-extrabold text-emerald-700">{{ total_disetujui }}</h3>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-100">Santri</span>
+      </div>
+    </div>
+    <div class="stat-timbul p-6">
+      <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">Pending / Menunggu</p>
+      <div class="flex items-baseline justify-between mt-2">
+        <h3 class="text-3xl font-extrabold text-amber-600">{{ total_pending }}</h3>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 border border-amber-100">Verifikasi</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions Clickable Cards (Timbul 3D) -->
+  <div class="mb-4">
+    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Menu Manajemen Koordinator</h3>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Card 1: Manajemen Ekskul -->
+    <a href="{{ url_for('koordinator.manajemen_ekskul') }}" class="card-timbul p-6 flex flex-col justify-between group cursor-pointer">
+      <div>
+        <div class="w-14 h-14 bg-gradient-to-br from-teal-50 to-teal-100/80 rounded-2xl flex items-center justify-center text-teal-700 text-2xl mb-4 badge-icon-timbul group-hover:scale-105 transition-transform duration-200">
+          <i class="fa-solid fa-shapes"></i>
+        </div>
+        <h3 class="font-bold text-slate-900 text-lg group-hover:text-teal-700 transition">Manajemen Ekskul</h3>
+        <p class="text-slate-500 text-xs sm:text-sm mt-1 mb-4 leading-relaxed">Tambah/edit cabang kegiatan, atur batas kuota, dan status aktif.</p>
+      </div>
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-teal-700 font-bold text-xs uppercase tracking-wider">
+        <span>Kelola Ekskul</span>
+        <i class="fa-solid fa-arrow-right group-hover:translate-x-1.5 transition-transform duration-200"></i>
+      </div>
+    </a>
+
+    <!-- Card 2: Manajemen Jadwal -->
+    <a href="{{ url_for('koordinator.manajemen_jadwal') }}" class="card-timbul p-6 flex flex-col justify-between group cursor-pointer">
+      <div>
+        <div class="w-14 h-14 bg-gradient-to-br from-blue-50 to-blue-100/80 rounded-2xl flex items-center justify-center text-blue-700 text-2xl mb-4 badge-icon-timbul group-hover:scale-105 transition-transform duration-200">
+          <i class="fa-solid fa-calendar-days"></i>
+        </div>
+        <h3 class="font-bold text-slate-900 text-lg group-hover:text-blue-700 transition">Jadwal Terpadu</h3>
+        <p class="text-slate-500 text-xs sm:text-sm mt-1 mb-4 leading-relaxed">Atur jadwal mingguan seluruh ekskul, lokasi latihan, dan jam sesi.</p>
+      </div>
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-blue-700 font-bold text-xs uppercase tracking-wider">
+        <span>Atur Jadwal</span>
+        <i class="fa-solid fa-arrow-right group-hover:translate-x-1.5 transition-transform duration-200"></i>
+      </div>
+    </a>
+
+    <!-- Card 3: Persetujuan Pendaftaran -->
+    <a href="{{ url_for('koordinator.persetujuan_pendaftaran') }}" class="card-timbul p-6 flex flex-col justify-between group cursor-pointer">
+      <div>
+        <div class="w-14 h-14 bg-gradient-to-br from-emerald-50 to-emerald-100/80 rounded-2xl flex items-center justify-center text-emerald-700 text-2xl mb-4 badge-icon-timbul group-hover:scale-105 transition-transform duration-200">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h3 class="font-bold text-slate-900 text-lg group-hover:text-emerald-700 transition">Persetujuan Santri</h3>
+        <p class="text-slate-500 text-xs sm:text-sm mt-1 mb-4 leading-relaxed">Verifikasi pengajuan pendaftaran santri baru atau waiting list.</p>
+      </div>
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-emerald-700 font-bold text-xs uppercase tracking-wider">
+        <span>Review Pendaftar</span>
+        <i class="fa-solid fa-arrow-right group-hover:translate-x-1.5 transition-transform duration-200"></i>
+      </div>
+    </a>
+
+    <!-- Card 4: Rekap & Laporan -->
+    <a href="{{ url_for('koordinator.rekap_laporan') }}" class="card-timbul p-6 flex flex-col justify-between group cursor-pointer">
+      <div>
+        <div class="w-14 h-14 bg-gradient-to-br from-purple-50 to-purple-100/80 rounded-2xl flex items-center justify-center text-purple-700 text-2xl mb-4 badge-icon-timbul group-hover:scale-105 transition-transform duration-200">
+          <i class="fa-solid fa-file-excel"></i>
+        </div>
+        <h3 class="font-bold text-slate-900 text-lg group-hover:text-purple-700 transition">Rekap &amp; Ekspor</h3>
+        <p class="text-slate-500 text-xs sm:text-sm mt-1 mb-4 leading-relaxed">Ekspor laporan rekap kehadiran &amp; capaian nilai format Excel.</p>
+      </div>
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-purple-700 font-bold text-xs uppercase tracking-wider">
+        <span>Unduh Laporan</span>
+        <i class="fa-solid fa-arrow-right group-hover:translate-x-1.5 transition-transform duration-200"></i>
+      </div>
+    </a>
+  </div>
+
+  <!-- Pending Registrations Timbul -->
+  <div class="card-timbul p-6 sm:p-8">
+    <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+      <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2">
+        <i class="fa-solid fa-hourglass-half text-amber-500"></i>
+        <span>Pendaftaran Menunggu Persetujuan</span>
+      </h3>
+      <a href="{{ url_for('koordinator.persetujuan_pendaftaran') }}" class="text-xs font-bold text-teal-700 hover:underline">Kelola Semua &rarr;</a>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead>
+          <tr class="border-b border-gray-100">
+            <th class="pb-3 text-gray-500 font-medium">Siswa</th>
+            <th class="pb-3 text-gray-500 font-medium">Ekskul</th>
+            <th class="pb-3 text-gray-500 font-medium">Tanggal</th>
+            <th class="pb-3 text-gray-500 font-medium text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% set pending = [] %}
+          {% for reg in registrations if reg.status == 'pending' %}
+          {% set _ = pending.append(reg) %}
+          {% endfor %}
+          {% if pending|length > 0 %}
+            {% for reg in pending %}
+            <tr class="border-b border-gray-50">
+              <td class="py-3 text-gray-800">{{ reg.student.name }} ({{ reg.student.nis }})</td>
+              <td class="py-3 text-gray-800">{{ reg.extracurricular.name }}</td>
+              <td class="py-3 text-gray-800">{{ reg.registered_at.strftime('%d/%m/%Y') }}</td>
+              <td class="py-3 text-center">
+                <form method="POST" action="{{ url_for('koordinator.proses_persetujuan', reg_id=reg.id, action='setujui') }}" class="inline-block mr-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="bg-teal-600 text-white px-3 py-1.5 rounded text-xs font-semibold hover:bg-teal-700 transition" onclick="return confirm('Setujui pendaftaran ini?')">Setujui</button>
+                </form>
+                <form method="POST" action="{{ url_for('koordinator.proses_persetujuan', reg_id=reg.id, action='tolak') }}" class="inline-block">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="bg-red-600 text-white px-3 py-1.5 rounded text-xs font-semibold hover:bg-red-700 transition" onclick="return confirm('Tolak pendaftaran ini?')">Tolak</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td class="py-8 text-center text-gray-500" colspan="4">Tidak ada pendaftaran pending.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

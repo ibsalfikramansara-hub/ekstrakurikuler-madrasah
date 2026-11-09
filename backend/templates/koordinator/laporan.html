@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Rekap & Laporan{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+  <a href="{{ url_for('koordinator.dashboard') }}" class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-800 text-sm font-semibold transition">
+    <i class="fa fa-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <div class="bg-white rounded-3xl shadow-elegant p-6 border border-gray-100">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">Rekap & Laporan Ekstrakurikuler</h2>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead>
+          <tr class="border-b border-gray-100">
+            <th class="pb-3 text-gray-500 font-medium">Ekskul</th>
+            <th class="pb-3 text-gray-500 font-medium text-center">Total Anggota</th>
+            <th class="pb-3 text-gray-500 font-medium text-center">Total Sesi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          {% for item in laporan_data %}
+          <tr class="hover:bg-gray-50 transition">
+            <td class="py-3 text-gray-800 font-medium">{{ item.ekskul }}</td>
+            <td class="py-3 text-gray-800 text-center">{{ item.total_anggota }}</td>
+            <td class="py-3 text-gray-800 text-center">{{ item.total_sesi }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-6 flex justify-end gap-3">
+      <a href="{{ url_for('koordinator.rekap_laporan', format='excel') }}" class="bg-emerald-600 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-emerald-700 transition shadow-sm inline-flex items-center">
+        <i class="fa fa-file-excel mr-2"></i> Unduh Excel (.xlsx)
+      </a>
+      <button onclick="window.print()" class="bg-teal-600 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-teal-700 transition shadow-sm inline-flex items-center">
+        <i class="fa fa-print mr-2"></i> Cetak Laporan
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
