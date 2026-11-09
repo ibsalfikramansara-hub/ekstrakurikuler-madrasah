@@ -87,3 +87,4 @@ echo.
 %CF_CMD% tunnel --url http://localhost:%PORT%
 echo.
 pause
+

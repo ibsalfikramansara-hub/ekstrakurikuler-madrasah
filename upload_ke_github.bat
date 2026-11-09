@@ -1,16 +1,16 @@
 @echo off
 :: ============================================================================
-:: UPLOAD_KE_GITHUB.BAT - One-Click Git & Vercel Deployment
+:: UPLOAD_KE_GITHUB.BAT - One-Click Git & Vercel Deployment Center
 :: Sistem Informasi Manajemen Ekstrakurikuler Madrasah
 :: ============================================================================
 
 setlocal enabledelayedexpansion
-title Deploy ke GitHub ^& Vercel - Ekstrakurikuler Madrasah
+title Deploy ke GitHub dan Vercel - Ekstrakurikuler Madrasah
 cd /d "%~dp0"
 
 echo.
 echo ================================================================================
-echo   ONE-CLICK UPLOAD KE GITHUB ^& VERCEL (100%% GRATIS)
+echo   ONE-CLICK UPLOAD KE GITHUB DAN VERCEL (100%% GRATIS)
 echo   Sistem Informasi Manajemen Ekstrakurikuler Madrasah
 echo ================================================================================
 echo.
@@ -19,15 +19,16 @@ echo.
 :: [1/5] Periksa Git di Komputer
 :: ----------------------------------------------------------------------------
 echo [1/5] Memeriksa instalasi Git...
-git --version >nul 2>&1
+where git >nul 2>&1
 if errorlevel 1 (
+    echo.
     echo [!] Program Git belum terpasang di komputer Anda.
     echo     Silakan unduh Git dari: https://git-scm.com/download/win
-    echo     Setelah instalasi selesai, jalankan kembali script ini.
+    echo     Pastikan centang "Add Git to PATH" saat instalasi.
     echo.
-    pause
-    exit /b 1
+    goto KELUAR_DENGAN_PAUSE
 )
+
 for /f "tokens=*" %%g in ('git --version 2^>^&1') do set GITVER=%%g
 echo [OK] %GITVER% siap digunakan.
 
@@ -40,109 +41,154 @@ if not exist ".git" (
     echo [*] Menginisialisasi repositori Git baru...
     git init
     git branch -M main
-    echo [OK] Repositori lokal berhasil dibuat dengan branch 'main'.
+    echo [OK] Repositori lokal berhasil dibuat dengan branch main.
 ) else (
     echo [OK] Repositori Git lokal sudah aktif.
 )
 
+:: Pastikan identitas git lokal sudah terkonfigurasi
 git config user.name >nul 2>&1
 if errorlevel 1 git config user.name "Madrasah Developer"
 git config user.email >nul 2>&1
 if errorlevel 1 git config user.email "dev@madrasah.local"
 
+:: Pastikan branch utama bernama main
+git branch -M main >nul 2>&1
+
 :: ----------------------------------------------------------------------------
 :: [3/5] Periksa Remote GitHub (origin)
 :: ----------------------------------------------------------------------------
 echo.
-echo [3/5] Memeriksa remote GitHub...
+echo [3/5] Memeriksa tautan remote GitHub (origin)...
 git remote get-url origin >nul 2>&1
-if errorlevel 1 (
+if not errorlevel 1 goto REMOTE_SUDAH_ADA
+
+echo.
+echo --------------------------------------------------------------------------------
+echo [!] Repositori GitHub belum terhubung!
+echo     Silakan ikuti 3 langkah mudah berikut:
+echo.
+echo     1. Buka browser: https://github.com/new
+echo     2. Buat repositori baru (misal: ekstrakurikuler-madrasah)
+echo        - Pilih Public atau Private
+echo        - JANGAN centang "Add a README file"
+echo        - JANGAN centang .gitignore
+echo     3. Klik tombol hijau "Create repository", lalu salin URL HTTPS-nya
+echo        Contoh: https://github.com/nama-anda/ekstrakurikuler-madrasah.git
+echo --------------------------------------------------------------------------------
+echo.
+
+:INPUT_REMOTE
+set /p REPO_URL=">> Tempel (Paste) URL GitHub Anda di sini lalu tekan Enter: "
+if "!REPO_URL!"=="" (
+    echo [!] URL tidak boleh kosong. Silakan coba lagi.
     echo.
-    echo [!] Repositori GitHub belum terhubung.
-    echo     Langkah cepat membuat repositori GitHub:
-    echo     1. Buka https://github.com/new di browser Anda.
-    echo     2. Beri nama repositori (misal: ekstrakurikuler-madrasah).
-    echo     3. Pilih "Public", JANGAN centang README / .gitignore.
-    echo     4. Klik tombol "Create repository", lalu salin URL HTTPS-nya.
-    echo.
-    set /p REPO_URL=">> Masukkan URL GitHub Anda (cth: https://github.com/user/repo.git): "
-    if "!REPO_URL!"=="" (
-        echo [!] URL tidak boleh kosong. Proses dibatalkan.
-        pause
-        exit /b 1
-    )
-    git remote add origin !REPO_URL!
-    echo [OK] Remote origin berhasil disetel ke: !REPO_URL!
-) else (
-    for /f "tokens=*" %%r in ('git remote get-url origin') do set CURRENT_REMOTE=%%r
-    echo [OK] Terhubung ke remote: !CURRENT_REMOTE!
+    goto INPUT_REMOTE
 )
 
+git remote add origin !REPO_URL!
+if errorlevel 1 (
+    git remote set-url origin !REPO_URL!
+)
+echo [OK] Remote GitHub berhasil disetel ke: !REPO_URL!
+goto REMOTE_SELESAI
+
+:REMOTE_SUDAH_ADA
+for /f "tokens=*" %%r in ('git remote get-url origin') do set CURRENT_REMOTE=%%r
+echo [OK] Terhubung ke remote: !CURRENT_REMOTE!
+echo.
+echo Ingin mengganti URL GitHub remote di atas?
+set /p UBAH_REMOTE="Ketik 'y' untuk ganti URL, atau tekan ENTER untuk lanjut: "
+if /i "!UBAH_REMOTE!"=="y" (
+    set /p REPO_URL=">> Masukkan URL GitHub baru: "
+    if not "!REPO_URL!"=="" (
+        git remote set-url origin !REPO_URL!
+        echo [OK] Remote berhasil diubah ke: !REPO_URL!
+    )
+)
+
+:REMOTE_SELESAI
+
 :: ----------------------------------------------------------------------------
-:: [4/5] Ekspor Data Terkini ke initial_data.json
+:: [4/5] Sinkronisasi Data Seed Terkini
 :: ----------------------------------------------------------------------------
 echo.
-echo [4/5] Memperbarui file seed initial_data.json...
+echo [4/5] Memperbarui berkas initial_data.json untuk auto-seeding Vercel...
 python backend/backup_data.py export >nul 2>&1
 if exist "initial_data.json" (
-    echo [OK] initial_data.json siap disertakan untuk auto-seeding di Vercel.
+    echo [OK] initial_data.json siap disertakan.
 ) else (
     echo [*] Melanjutkan dengan data seed bawaan.
 )
 
 :: ----------------------------------------------------------------------------
-:: [5/5] Stage, Commit ^& Push ke GitHub
+:: [5/5] Stage, Commit, dan Push ke GitHub
 :: ----------------------------------------------------------------------------
 echo.
-echo [5/5] Mengunggah perubahan ke GitHub...
+echo [5/5] Menyiapkan dan mengunggah kode ke GitHub...
 git add .
 
-:: Dapatkan tanggal dan jam untuk commit message
-set CURDATE=%date:~10,4%-%date:~4,2%-%date:~7,2%
-if "%CURDATE:~0,1%"==" " set CURDATE=%date:~6,4%-%date:~3,2%-%date:~0,2%
-set CURTIME=%time:~0,2%:%time:~3,2%:%time:~6,2%
-set COMMIT_MSG=Update deployment: %date% %time%
-
-git commit -m "%COMMIT_MSG%" >nul 2>&1
+set TIMESTAMP=%date% %time%
+git commit -m "Auto deploy: %TIMESTAMP%" >nul 2>&1
 if errorlevel 1 (
-    echo [*] Tidak ada perubahan baru yang perlu di-commit.
+    echo [*] Tidak ada berkas baru yang berubah, melanjutkan proses push...
 ) else (
-    echo [OK] Commit lokal berhasil: "%COMMIT_MSG%"
+    echo [OK] Perubahan berhasil di-commit secara lokal.
 )
 
 echo.
-echo [*] Melakukan Push ke branch 'main'...
-echo     CATATAN: Jika muncul jendela pop-up otentikasi browser GitHub,
-echo     silakan klik "Sign in with your browser" untuk mengizinkan akses.
+echo [*] Mengirim kode ke branch 'main' di GitHub...
+echo     PENTING: Jika muncul pop-up otentikasi browser GitHub,
+echo     silakan klik "Sign in with your browser" untuk login.
 echo.
 
 git push -u origin main
-if errorlevel 1 (
-    echo.
-    echo [!] Push ke GitHub gagal atau ditolak.
-    echo     Kemungkinan penyebab:
-    echo     - Repositori GitHub remote memiliki commit yang belum ditarik (pull).
-    echo     Mencoba sinkronisasi (git pull --rebase)...
-    git pull --rebase origin main
-    echo [*] Mengulangi push ke GitHub...
-    git push -u origin main
-)
+if not errorlevel 1 goto PUSH_SUKSES
+
+:: Jika push gagal, coba pull --rebase lalu push kembali
+echo.
+echo [!] Push pertama ditolak karena GitHub remote memiliki perubahan berbeda.
+echo [*] Mencoba sinkronisasi otomatis (git pull --rebase)...
+git pull --rebase origin main
+echo [*] Mencoba push ulang ke GitHub...
+git push -u origin main
+if not errorlevel 1 goto PUSH_SUKSES
 
 echo.
 echo ================================================================================
-echo   [SUKSES] KODE BERHASIL DIUNGGAH KE GITHUB!
+echo [!] PUSH GAGAL
+echo     Kemungkinan penyebab:
+echo     1. URL GitHub salah atau Anda belum login ke akun GitHub di browser.
+echo     2. Repositori di GitHub belum dibuat.
+echo     3. Hak akses tidak mencukupi.
+echo.
+echo     Tips: Coba buka URL remote GitHub Anda di browser dan pastikan repositori
+echo     tersebut benar-benar sudah ada.
+echo ================================================================================
+goto KELUAR_DENGAN_PAUSE
+
+:PUSH_SUKSES
+echo.
+echo ================================================================================
+echo   [SUKSES 100%%] KODE BERHASIL DIUNGGAH KE GITHUB!
 echo ================================================================================
 echo.
-echo   Langkah Menghubungkan ke Vercel (HANYA SEKALI DI AWAL):
-echo   1. Buka https://vercel.com lalu login dengan akun GitHub Anda.
-echo   2. Klik "Add New..." -^> "Project".
-echo   3. Pilih repositori GitHub ini, lalu klik "Deploy".
-echo   4. Vercel akan otomatis membaca file 'vercel.json' dan mengaktifkan
-echo      aplikasi Anda secara live dengan domain gratis:
-echo      https://nama-proyek-anda.vercel.app
+echo   LANGKAH TERAKHIR - MENGHUBUNGKAN KE VERCEL (CUKUP SEKALI SAJA):
+echo   1. Buka website: https://vercel.com
+echo   2. Login menggunakan akun GitHub Anda.
+echo   3. Klik tombol "Add New..." lalu pilih "Project".
+echo   4. Cari repositori GitHub yang baru saja Anda upload, lalu klik "Import".
+echo   5. Pada bagian Framework Preset, biarkan "Other".
+echo   6. Klik tombol biru "Deploy".
 echo.
-echo   Setiap kali Anda menjalankan upload_ke_github.bat di masa depan,
-echo   Vercel akan OTOMATIS melakukan update deployment dalam 15 detik!
+echo   Dalam 1-2 menit, aplikasi Anda akan aktif live dengan domain gratis:
+echo   --^> https://nama-proyek-anda.vercel.app
+echo.
+echo   Setiap kali Anda menjalankan upload_ke_github.bat di masa mendatang,
+echo   Vercel akan OTOMATIS meng-update website secara live dalam hitungan detik!
 echo ================================================================================
 echo.
-pause
+
+:KELUAR_DENGAN_PAUSE
+echo Tekan sembarang tombol untuk menutup jendela ini...
+pause >nul

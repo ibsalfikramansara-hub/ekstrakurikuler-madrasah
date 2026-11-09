@@ -66,3 +66,4 @@ def init_serverless_database():
 
 # Jalankan inisialisasi saat instance serverless dimuat
 init_serverless_database()
+
