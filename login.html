@@ -136,28 +136,7 @@ body{min-height:100vh;display:flex;background:#eef3ff}
       <div class="message" id="message"></div>
       <p class="divider">Belum punya akun?</p>
       <button type="button" class="buat" id="buatBtn">👤+ Buat Akun</button>
-      <div class="demo-box" id="demoBox">
-        <b>🔑 Akun demo — klik untuk isi otomatis:</b><br>
-        <code data-u="siswa" data-p="siswa123" data-r="siswa">siswa / siswa123</code><br>
-        <code data-u="koordinator" data-p="koor123" data-r="koordinator">koordinator / koor123</code><br>
-        <code data-u="wali" data-p="wali123" data-r="wali">wali / wali123</code><br>
-        <code data-u="admin" data-p="admin123" data-r="admin">admin / admin123</code><br>
-        <code data-u="kepala" data-p="kepala123" data-r="kepala">kepala / kepala123</code><br>
-        <code data-u="ortu" data-p="ortu123" data-r="orangtua">ortu / ortu123</code><br>
-        <b style="display:block;margin-top:8px">👩‍🏫 Pembina (satu per ekskul — password sama <code style="padding:0;border:0;background:none">pembina123</code>):</b>
-        <div class="pembina-grid">
-          <code data-u="pembina" data-p="pembina123" data-r="pembina">Pramuka</code>
-          <code data-u="pembina_pmr" data-p="pembina123" data-r="pembina">PMR</code>
-          <code data-u="pembina_futsal" data-p="pembina123" data-r="pembina">Futsal</code>
-          <code data-u="pembina_english" data-p="pembina123" data-r="pembina">English</code>
-          <code data-u="pembina_paskibra" data-p="pembina123" data-r="pembina">Paskibra</code>
-          <code data-u="pembina_musik" data-p="pembina123" data-r="pembina">Seni Musik</code>
-          <code data-u="pembina_kir" data-p="pembina123" data-r="pembina">KIR</code>
-          <code data-u="pembina_jurnal" data-p="pembina123" data-r="pembina">Jurnalistik</code>
-          <code data-u="pembina_rohis" data-p="pembina123" data-r="pembina">Rohis</code>
-          <code data-u="pembina_voli" data-p="pembina123" data-r="pembina">Voli</code>
-        </div>
-      </div>
+
     </form>
   </div>
   <p class="copyright">© 2026 MAN 1 JEPARA</p>
@@ -169,17 +148,6 @@ body{min-height:100vh;display:flex;background:#eef3ff}
 (function(){
   var pw=document.getElementById('password'),eye=document.getElementById('eye');
   eye.onclick=function(){pw.type=pw.type==='password'?'text':'password';eye.textContent=pw.type==='password'?'👁️':'🙈';};
-  document.getElementById('buatBtn').onclick=function(){
-    document.getElementById('demoBox').classList.toggle('show');
-  };
-  document.querySelectorAll('.demo-box code[data-u]').forEach(function(c){
-    c.onclick=function(){
-      document.getElementById('username').value=c.dataset.u;
-      pw.value=c.dataset.p;
-      document.getElementById('role').value=c.dataset.r;
-      appToast('Akun demo terisi: '+c.dataset.u);
-    };
-  });
   var s=EkskulDB.getSession();
   if(s){
     var map={siswa:'siswa.html',pembina:'pembina.html',koordinator:'koordinatorekstra.html',wali:'walikelas.html',admin:'admin.html',kepala:'kepal.html',orangtua:'walimurid.html'};
