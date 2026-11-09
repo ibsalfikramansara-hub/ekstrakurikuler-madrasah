@@ -40,7 +40,7 @@ if exist "%~dp0cloudflared.exe" (
     set CF_CMD="%~dp0cloudflared.exe"
 ) else (
     echo.
-    echo [!] Gagal mengunduh otomatis karena koneksi internet sandbox/terbatas.
+    echo [PERHATIAN] Gagal mengunduh otomatis karena koneksi internet sandbox/terbatas.
     echo     Anda dapat mengunduh cloudflared manual:
     echo     1. Buka: https://github.com/cloudflare/cloudflared/releases/latest
     echo     2. Unduh: cloudflared-windows-amd64.exe
@@ -58,7 +58,7 @@ echo.
 echo [2/3] Memeriksa status server lokal di port %PORT%...
 powershell -Command "try { $t = New-Object System.Net.Sockets.TcpClient('127.0.0.1', %PORT%); $t.Close(); exit 0 } catch { exit 1 }" >nul 2>&1
 if errorlevel 1 (
-    echo [!] Server lokal belum aktif di port %PORT%.
+    echo [PERHATIAN] Server lokal belum aktif di port %PORT%.
     echo [*] Menyalakan server lokal Flask di latar belakang...
     start "Flask Server Lokal" cmd /c "deploy.bat 1"
     timeout /t 3 /nobreak >nul

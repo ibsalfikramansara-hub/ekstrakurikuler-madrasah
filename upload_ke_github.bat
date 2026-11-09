@@ -22,7 +22,7 @@ echo [1/5] Memeriksa instalasi Git...
 where git >nul 2>&1
 if errorlevel 1 (
     echo.
-    echo [!] Program Git belum terpasang di komputer Anda.
+    echo [PERHATIAN] Program Git belum terpasang di komputer Anda.
     echo     Silakan unduh Git dari: https://git-scm.com/download/win
     echo     Pastikan centang "Add Git to PATH" saat instalasi.
     echo.
@@ -65,7 +65,7 @@ if not errorlevel 1 goto REMOTE_SUDAH_ADA
 
 echo.
 echo --------------------------------------------------------------------------------
-echo [!] Repositori GitHub belum terhubung!
+echo [PERHATIAN] Repositori GitHub belum terhubung!
 echo     Silakan ikuti 3 langkah mudah berikut:
 echo.
 echo     1. Buka browser: https://github.com/new
@@ -81,7 +81,7 @@ echo.
 :INPUT_REMOTE
 set /p REPO_URL=">> Tempel (Paste) URL GitHub Anda di sini lalu tekan Enter: "
 if "!REPO_URL!"=="" (
-    echo [!] URL tidak boleh kosong. Silakan coba lagi.
+    echo [PERHATIAN] URL tidak boleh kosong. Silakan coba lagi.
     echo.
     goto INPUT_REMOTE
 )
@@ -147,7 +147,7 @@ if not errorlevel 1 goto PUSH_SUKSES
 
 :: Jika push gagal, coba pull --rebase lalu push kembali
 echo.
-echo [!] Push pertama ditolak karena GitHub remote memiliki perubahan berbeda.
+echo [PERHATIAN] Push pertama ditolak karena GitHub remote memiliki perubahan berbeda.
 echo [*] Mencoba sinkronisasi otomatis (git pull --rebase)...
 git pull --rebase origin main
 echo [*] Mencoba push ulang ke GitHub...
@@ -156,7 +156,7 @@ if not errorlevel 1 goto PUSH_SUKSES
 
 echo.
 echo ================================================================================
-echo [!] PUSH GAGAL
+echo [PERHATIAN] PUSH GAGAL
 echo     Kemungkinan penyebab:
 echo     1. URL GitHub salah atau Anda belum login ke akun GitHub di browser.
 echo     2. Repositori di GitHub belum dibuat.

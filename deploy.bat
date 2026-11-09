@@ -43,7 +43,7 @@ if "%PILIHAN%"=="6" goto RUN_TUNNEL
 if "%PILIHAN%"=="7" goto KELUAR
 
 echo.
-echo [!] Pilihan tidak valid. Silakan masukkan angka 1 sampai 7.
+echo [PERHATIAN] Pilihan tidak valid. Silakan masukkan angka 1 sampai 7.
 timeout /t 2 >nul
 goto MENU
 
@@ -62,7 +62,7 @@ echo.
 echo [1/4] Memeriksa instalasi Python...
 python --version >nul 2>&1
 if errorlevel 1 (
-    echo [!] Python tidak ditemukan di PATH sistem.
+    echo [PERHATIAN] Python tidak ditemukan di PATH sistem.
     echo     Silakan install Python dari https://python.org dan centang "Add Python to PATH".
     pause
     goto MENU
