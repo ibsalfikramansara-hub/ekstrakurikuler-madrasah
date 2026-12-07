@@ -269,9 +269,29 @@ class Material(db.Model):
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
     uploader = db.relationship("User", backref="uploaded_materials", foreign_keys=[uploaded_by])
+    file = db.relationship("MaterialFile", uselist=False, cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<Material {self.title} @ session {self.session_id}>"
+
+
+# =============================================================================
+# Model: MaterialFile (isi berkas disimpan di database agar tidak hilang di serverless)
+# =============================================================================
+class MaterialFile(db.Model):
+    __tablename__ = "material_files"
+
+    material_id = db.Column(db.Integer, db.ForeignKey("materials.id"), primary_key=True)
+    data = db.Column(db.LargeBinary, nullable=False)
+
+
+class LoginAttempt(db.Model):
+    """Percobaan login gagal, untuk membatasi tebakan sandi."""
+    __tablename__ = "login_attempts"
+
+    id = db.Column(db.Integer, primary_key=True)
+    kunci = db.Column(db.String(160), nullable=False, index=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
 
 # =============================================================================

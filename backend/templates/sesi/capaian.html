@@ -36,14 +36,14 @@
             <td class="py-3 px-4 text-gray-800">{{ siswa.name }}</td>
             <td class="py-3 px-4 text-center">
               <input type="number" name="score_{{ siswa.id }}" step="0.01" min="0" max="100"
-                     value="{{ ach.score if ach else '' }}"
+                     value="{{ ach.score if ach and ach.score is not none else '' }}"
                      class="w-20 px-2 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none text-center">
             </td>
             <td class="py-3 px-4 text-center">
-              <input type="text" name="level_{{ siswa.id }}"
-                     value="{{ ach.level if ach else '' }}"
-                     class="w-24 px-2 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none text-center"
-                     placeholder="cth: A">
+              <select name="level_{{ siswa.id }}" class="w-24 px-2 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm">
+                <option value="">-</option>
+                {% for lv in level_list %}<option value="{{ lv }}" {% if ach and ach.level == lv %}selected{% endif %}>{{ lv }}</option>{% endfor %}
+              </select>
             </td>
             <td class="py-3 px-4">
               <input type="text" name="notes_{{ siswa.id }}"

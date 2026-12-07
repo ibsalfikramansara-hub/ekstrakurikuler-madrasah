@@ -46,7 +46,7 @@ Aplikasi ini sudah dikonfigurasi siap tayang (*production-ready*) di Vercel:
 ### Langkah 1: Unggah ke GitHub
 1. Klik dua kali file **`upload_ke_github.bat`**.
 2. Masukkan URL repositori GitHub Anda jika baru pertama kali.
-3. Kode dan data seed `initial_data.json` otomatis terunggah ke branch `main`.
+3. Hanya kode yang terunggah ke branch `main`; data pengguna tidak pernah ikut.
 
 ### Langkah 2: Hubungkan Repositori ke Vercel
 1. Buka [https://vercel.com](https://vercel.com) dan login menggunakan akun GitHub Anda.
@@ -56,10 +56,15 @@ Aplikasi ini sudah dikonfigurasi siap tayang (*production-ready*) di Vercel:
    ```text
    https://nama-proyek-anda.vercel.app
    ```
-5. Saat pertama kali dibuka di Vercel, sistem secara otomatis mengeksekusi migrasi tabel dan mengisi data akun demo dari `initial_data.json` tanpa error!
+5. Pasang database PostgreSQL gratis (Vercel → **Storage** → **Neon**) sehingga `DATABASE_URL` terisi otomatis. Tanpa ini data hilang sewaktu-waktu.
+6. Tambahkan Environment Variable berikut di Vercel, lalu deploy ulang:
 
-> [!TIP]
-> Jika ingin menggunakan database cloud PostgreSQL eksternal di Vercel, cukup tambahkan Environment Variable `DATABASE_URL` di dashboard pengaturan Vercel (misalnya dari [Neon.tech](https://neon.tech) atau [Supabase](https://supabase.com) yang 100% gratis).
+| Nama | Isi |
+|---|---|
+| `ADMIN_PASSWORD` | Sandi akun `admin` pertama (min. 8 karakter) |
+| `SECRET_KEY` | String acak panjang |
+
+Produksi **tidak** dibuatkan akun demo, dan sandi demo ditolak saat login. Cek `/api/health`: `persisten` dan `admin_siap` harus `true`.
 
 ---
 
@@ -75,13 +80,15 @@ Aplikasi ini sudah dikonfigurasi siap tayang (*production-ready*) di Vercel:
 
 Untuk memastikan seluruh alur sistem (autentikasi, perizinan role, workflow ekskul, null-safety) berfungsi sempurna:
 ```bash
-python -m unittest tests/test_all_features.py -v
+python -m unittest discover -s tests -t . -v
 ```
 Atau cukup buka **`deploy.bat`** lalu pilih menu **`[2]`**.
 
 ---
 
-## 🔑 Akun Demo Bawaan
+## 🔑 Akun Demo (hanya komputer lokal)
+
+> Jangan membuka server lokal berisi akun demo ke internet (mis. lewat `online_tunnel.bat`) tanpa mengganti sandinya.
 
 | Peran (Role) | Username | Kata Sandi | Keterangan |
 |---|---|---|---|

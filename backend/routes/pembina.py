@@ -1,10 +1,11 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash, jsonify, current_app
 from backend.extensions import db
-from backend.models import User, Extracurricular, Schedule, Session, Attendance, Student, Registration, Material, Achievement
+from backend.models import User, Extracurricular, Schedule, Session, Attendance, Student, Registration, Material, MaterialFile, Achievement, SystemSetting
 from backend.auth import role_required, audit_log, get_current_user, pembina_owns_ekskul, require_session_open
 from datetime import date, datetime
 from werkzeug.utils import secure_filename
-import os
+import secrets
+from backend.utils import sekarang_wib, teks
 
 pembina_bp = Blueprint("pembina", __name__)
 
@@ -33,18 +34,21 @@ def dashboard():
         sessions = Session.query.filter_by(extracurricular_id=ekskul.id).order_by(Session.date.desc()).limit(3).all()
         recent_sessions.extend(sessions)
 
-    today = date.today()
+    today = sekarang_wib().date()
     upcoming_sessions = []
+    total_sesi = 0
     if ekskul_list:
+        ids = [e.id for e in ekskul_list]
+        total_sesi = Session.query.filter(Session.extracurricular_id.in_(ids)).count()
         upcoming_sessions = Session.query.filter(
-            Session.extracurricular_id.in_([e.id for e in ekskul_list]),
-            Session.date >= today,
-            Session.status.in_(["terjadwal", "dibuka"])
+            Session.extracurricular_id.in_(ids),
+            (Session.status == "dibuka") | ((Session.status == "terjadwal") & (Session.date >= today))
         ).order_by(Session.date.asc()).limit(10).all()
 
     return render_template("dashboard/pembina.html",
                            user=user, ekskul_list=ekskul_list,
                            recent_sessions=recent_sessions,
+                           total_sesi=total_sesi,
                            upcoming_sessions=upcoming_sessions)
 
 
@@ -77,12 +81,12 @@ def buka_sesi():
     ekskul_list = get_pembina_ekskul_list(user)
 
     if request.method == "POST":
-        ekskul_id = int(request.form.get("ekskul_id"))
+        ekskul_id = request.form.get("ekskul_id", type=int)
         if not pembina_owns_ekskul(user, ekskul_id):
             flash("Anda tidak mengelola ekskul ini.", "error")
             return redirect(url_for("pembina.buka_sesi"))
 
-        schedule_id = request.form.get("schedule_id")
+        schedule_id = request.form.get("schedule_id", type=int)
         tanggal_raw = request.form.get("tanggal")
         notes = request.form.get("notes")
 
@@ -102,9 +106,14 @@ def buka_sesi():
             flash("Sesi untuk tanggal ini sudah ada.", "error")
             return redirect(url_for("pembina.buka_sesi"))
 
+        jadwal = db.session.get(Schedule, schedule_id) if schedule_id else None
+        if schedule_id and (not jadwal or jadwal.extracurricular_id != ekskul_id):
+            flash("Jadwal tidak sesuai dengan ekskul.", "error")
+            return redirect(url_for("pembina.buka_sesi"))
+
         sesi = Session(
             extracurricular_id=ekskul_id,
-            schedule_id=int(schedule_id) if schedule_id else None,
+            schedule_id=schedule_id,
             date=tanggal,
             status="dibuka",
             opened_by=user.id,
@@ -224,21 +233,23 @@ def input_materi(session_id):
     materials = Material.query.filter_by(session_id=session_id).all()
 
     if request.method == "POST":
-        title = request.form.get("title")
+        title = teks(request.form, "title", 200)
         content = request.form.get("content")
         file = request.files.get("file")
+        if not title:
+            flash("Judul materi wajib diisi.", "error")
+            return redirect(url_for("pembina.input_materi", session_id=session_id))
 
-        file_path = None
-        file_name = None
+        file_path = file_name = data = None
         if file and file.filename:
             if not allowed_file(file.filename):
                 flash("Format file tidak diizinkan. Gunakan berkas PDF, Dokumen (DOC/DOCX/PPT/XLS), Gambar (JPG/PNG), atau ZIP.", "error")
                 return redirect(url_for("pembina.input_materi", session_id=session_id))
-            filename = secure_filename(file.filename)
-            file_path = f"sesi_{session_id}_{filename}"
-            file_name = file.filename
-            os.makedirs(current_app.config["UPLOAD_FOLDER"], exist_ok=True)
-            file.save(os.path.join(current_app.config["UPLOAD_FOLDER"], file_path))
+            ext = file.filename.rsplit(".", 1)[1].lower()
+            dasar = secure_filename(file.filename.rsplit(".", 1)[0])[:80] or "berkas"
+            file_path = f"sesi_{session_id}_{secrets.token_hex(4)}_{dasar}.{ext}"
+            file_name = file.filename[-255:]
+            data = file.read()
 
         materi = Material(
             session_id=session_id,
@@ -248,6 +259,8 @@ def input_materi(session_id):
             file_name=file_name,
             uploaded_by=user.id,
         )
+        if data is not None:
+            materi.file = MaterialFile(data=data)
         db.session.add(materi)
         db.session.commit()
 
@@ -283,28 +296,34 @@ def input_capaian(session_id):
 
     existing = {a.student_id: a for a in Achievement.query.filter_by(session_id=session_id).all()}
 
+    setelan = SystemSetting.query.filter_by(key="kategori_capaian").first()
+    level_list = [x.strip() for x in (setelan.value if setelan else "A,B,C,D,E").split(",") if x.strip()]
+
     if request.method == "POST":
+        isian = []
         for siswa in siswa_list:
-            score = request.form.get(f"score_{siswa.id}")
-            level = request.form.get(f"level_{siswa.id}")
-            notes = request.form.get(f"notes_{siswa.id}")
-            if score:
-                ach = existing.get(siswa.id)
-                if ach:
-                    ach.score = float(score)
-                    ach.level = level
-                    ach.notes = notes
-                    ach.recorded_by = user.id
-                else:
-                    ach = Achievement(
-                        session_id=session_id,
-                        student_id=siswa.id,
-                        score=float(score),
-                        level=level,
-                        notes=notes,
-                        recorded_by=user.id,
-                    )
-                    db.session.add(ach)
+            score = (request.form.get(f"score_{siswa.id}") or "").strip().replace(",", ".")
+            level = teks(request.form, f"level_{siswa.id}", 100)
+            notes = teks(request.form, f"notes_{siswa.id}", 1000)
+            if not (score or level or notes):
+                continue
+            try:
+                nilai = float(score) if score else None
+            except ValueError:
+                nilai = -1
+            if nilai is not None and not 0 <= nilai <= 100:
+                flash(f"Skor {siswa.name} harus angka 0-100. Tidak ada data yang disimpan.", "error")
+                return redirect(url_for("pembina.input_capaian", session_id=session_id))
+            if level and level not in level_list:
+                flash(f"Level {siswa.name} harus salah satu dari: {', '.join(level_list)}.", "error")
+                return redirect(url_for("pembina.input_capaian", session_id=session_id))
+            isian.append((siswa.id, nilai, level, notes))
+        for student_id, nilai, level, notes in isian:
+            ach = existing.get(student_id)
+            if not ach:
+                ach = Achievement(session_id=session_id, student_id=student_id)
+                db.session.add(ach)
+            ach.score, ach.level, ach.notes, ach.recorded_by = nilai, level, notes, user.id
         db.session.commit()
         audit_log("input_capaian", "achievements", record_id=session_id,
                   old_values=None, new_values={"session_id": session_id, "recorded_by": user.id})
@@ -313,7 +332,7 @@ def input_capaian(session_id):
 
     return render_template("sesi/capaian.html",
                            user=user, sesi=sesi, ekskul=ekskul,
-                           siswa_list=siswa_list, existing=existing)
+                           siswa_list=siswa_list, existing=existing, level_list=level_list)
 
 
 # =============================================================================
@@ -329,6 +348,10 @@ def tutup_sesi(session_id):
         flash("Anda tidak mengelola ekskul ini.", "error")
         return redirect(url_for("pembina.dashboard"))
 
+    if sesi.status != "dibuka":
+        flash("Sesi sudah ditutup.", "error")
+        return redirect(url_for("pembina.daftar_sesi", ekskul_id=sesi.extracurricular_id))
+
     sesi.status = "selesai"
     sesi.closed_at = datetime.utcnow()
     db.session.commit()
@@ -338,3 +361,18 @@ def tutup_sesi(session_id):
 
     flash("Sesi telah ditutup.", "success")
     return redirect(url_for("pembina.daftar_sesi", ekskul_id=sesi.extracurricular_id))
+
+# =============================================================================
+# Rekap Sesi (baca saja)
+# =============================================================================
+@pembina_bp.route("/sesi/<int:session_id>/rekap")
+@role_required(["pembina"])
+def rekap_sesi(session_id):
+    user = get_current_user()
+    sesi = Session.query.get_or_404(session_id)
+    if not pembina_owns_ekskul(user, sesi.extracurricular_id):
+        flash("Anda tidak mengelola ekskul ini.", "error")
+        return redirect(url_for("pembina.dashboard"))
+    return render_template("sesi/rekap.html", user=user, sesi=sesi, ekskul=sesi.extracurricular,
+                           attendances=sesi.attendances.all(), materials=sesi.materials.all(),
+                           achievements=sesi.achievements.all())

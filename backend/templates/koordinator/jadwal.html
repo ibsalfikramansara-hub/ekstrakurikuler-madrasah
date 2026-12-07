@@ -24,6 +24,7 @@
             <th class="pb-3 text-gray-500 font-medium">Hari</th>
             <th class="pb-3 text-gray-500 font-medium">Waktu</th>
             <th class="pb-3 text-gray-500 font-medium">Lokasi</th>
+            <th class="pb-3"></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-50">
@@ -33,6 +34,12 @@
             <td class="py-3 text-gray-800">{{ jadwal.day_of_week }}</td>
             <td class="py-3 text-gray-800">{{ jadwal.start_time.strftime('%H:%M') if jadwal.start_time else '-' }} – {{ jadwal.end_time.strftime('%H:%M') if jadwal.end_time else '-' }}</td>
             <td class="py-3 text-gray-800">{{ jadwal.location or '-' }}</td>
+            <td class="py-3 text-right">
+              <form method="POST" action="{{ url_for('koordinator.hapus_jadwal', jadwal_id=jadwal.id) }}" onsubmit="return confirm('Hapus jadwal ini?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="text-red-600 text-sm font-semibold hover:underline">Hapus</button>
+              </form>
+            </td>
           </tr>
           {% endfor %}
         </tbody>

@@ -1,4 +1,6 @@
 import os
+import hashlib
+import secrets
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -9,32 +11,47 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 def is_running_on_vercel():
     return os.getenv("VERCEL") == "1" or "VERCEL" in os.environ
 
+def is_production():
+    return is_running_on_vercel() or os.getenv("FLASK_ENV") == "production"
+
+def _driver_postgres(uri):
+    # SQLAlchemy 2.1 memakai psycopg 3 secara bawaan; proyek ini memakai psycopg2.
+    for awalan in ("postgres://", "postgresql://"):
+        if uri.startswith(awalan):
+            return "postgresql+psycopg2://" + uri[len(awalan):]
+    return uri
+
 def get_database_uri():
-    raw_uri = os.getenv("DATABASE_URL")
+    raw_uri = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL")
 
     # Jika berjalan di lingkungan Vercel Serverless
     if is_running_on_vercel():
         if not raw_uri or raw_uri.startswith("sqlite"):
             return "sqlite:////tmp/ekskul.db"
-        # Kompatibilitas PostgreSQL Neon/Supabase di Vercel
-        if raw_uri.startswith("postgres://"):
-            raw_uri = raw_uri.replace("postgres://", "postgresql://", 1)
-        return raw_uri
+        return _driver_postgres(raw_uri)
 
     # Lingkungan Lokal
     if not raw_uri:
         return "sqlite:///ekskul.db"
 
-    if raw_uri.startswith("postgres://"):
-        raw_uri = raw_uri.replace("postgres://", "postgresql://", 1)
+    return _driver_postgres(raw_uri)
 
-    return raw_uri
+def get_secret_key():
+    """SECRET_KEY dari env; nilai contoh yang pernah dipublikasikan ditolak."""
+    key = os.getenv("SECRET_KEY", "")
+    if key and not key.startswith("ekskul-madrasah-secret") and len(key) >= 16:
+        return key
+    # Turunkan dari URL database (rahasia dan stabil antar instance)
+    db_url = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or ""
+    if db_url.startswith("postgres"):
+        return hashlib.sha256(("sesi:" + db_url).encode()).hexdigest()
+    return secrets.token_hex(32)
 
 def get_upload_folder():
     if is_running_on_vercel():
         folder = "/tmp/uploads"
     else:
-        folder = os.getenv("UPLOAD_FOLDER", "backend/static/uploads")
+        folder = str(BASE_DIR / os.getenv("UPLOAD_FOLDER", "backend/static/uploads"))
     try:
         os.makedirs(folder, exist_ok=True)
     except Exception:
@@ -43,22 +60,24 @@ def get_upload_folder():
 
 
 class Config:
-    SECRET_KEY = os.getenv("SECRET_KEY", "ekskul-madrasah-secret-key-prod-2026")
+    SECRET_KEY = get_secret_key()
+    PRODUCTION = is_production()
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
     SQLALCHEMY_DATABASE_URI = get_database_uri()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ECHO = False
     SESSION_TYPE = os.getenv("SESSION_TYPE", "filesystem")
-    PERMANENT_SESSION_LIFETIME = int(os.getenv("PERMANENT_SESSION_LIFETIME", "86400"))
+    PERMANENT_SESSION_LIFETIME = int(os.getenv("PERMANENT_SESSION_LIFETIME", str(30 * 86400)))  # "Ingat saya"
     UPLOAD_FOLDER = get_upload_folder()
-    MAX_CONTENT_LENGTH = int(os.getenv("MAX_CONTENT_LENGTH", "16777216"))
-    AUDIT_ENABLED = os.getenv("AUDIT_ENABLED", "True") == "True"
+    MAX_CONTENT_LENGTH = min(int(os.getenv("MAX_CONTENT_LENGTH", "4194304")), 4194304)  # batas body Vercel ±4,5 MB
+    AUDIT_ENABLED = os.getenv("AUDIT_ENABLED", "true").lower() in ("true", "1", "yes")
 
     # Flask-Login & Cookie Security
     REMEMBER_COOKIE_DURATION = 86400
     REMEMBER_COOKIE_HTTPONLY = True
-    REMEMBER_COOKIE_SECURE = False  # Kompatibel dengan proxy Vercel & HTTP/HTTPS
+    REMEMBER_COOKIE_SECURE = is_running_on_vercel()
     SESSION_COOKIE_HTTPONLY = True
-    SESSION_COOKIE_SECURE = False
+    SESSION_COOKIE_SECURE = is_running_on_vercel()  # HTTPS di Vercel
     SESSION_COOKIE_SAMESITE = "Lax"
 
     # CSRF & Proxy Configuration (Vercel & Cloudflare Tunnel)
@@ -92,6 +111,10 @@ class ProductionConfig(Config):
 
 class TestingConfig(Config):
     TESTING = True
+    PRODUCTION = False
+    WTF_CSRF_ENABLED = False
+    SECRET_KEY = "khusus-pengujian"
+    SQLALCHEMY_ENGINE_OPTIONS = {}
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
 
 
@@ -101,4 +124,5 @@ config_by_name = {
     "testing": TestingConfig,
 }
 
-active_config = config_by_name.get(os.getenv("FLASK_ENV", "development"), DevelopmentConfig)
+_default_env = "production" if is_running_on_vercel() else "development"
+active_config = config_by_name.get(os.getenv("FLASK_ENV", _default_env), DevelopmentConfig)

@@ -2,6 +2,8 @@ from flask import Blueprint, render_template, request, redirect, url_for, sessio
 from backend.extensions import db
 from backend.models import User, Student, Extracurricular, Registration, Schedule, Session, Attendance, Material, Achievement
 from backend.auth import role_required, audit_log, get_current_user
+from backend.utils import HARI
+from datetime import datetime
 
 siswa_bp = Blueprint("siswa", __name__)
 
@@ -14,6 +16,20 @@ def get_siswa_profile(user):
         db.session.add(s)
         db.session.commit()
     return s
+
+
+def susun_jadwal(registrations):
+    hasil = []
+    for reg in registrations:
+        for s in Schedule.query.filter_by(extracurricular_id=reg.extracurricular_id).all():
+            hasil.append({
+                "ekskul": reg.extracurricular.name,
+                "day": s.day_of_week,
+                "start": s.start_time.strftime("%H:%M") if s.start_time else "-",
+                "end": s.end_time.strftime("%H:%M") if s.end_time else "-",
+                "location": s.location or "-",
+            })
+    return sorted(hasil, key=lambda j: (HARI.index(j["day"]) if j["day"] in HARI else 9, j["start"]))
 
 
 # =============================================================================
@@ -31,10 +47,7 @@ def dashboard():
     registrations = Registration.query.filter_by(student_id=siswa.id, status="approved").all()
     ekskul_list = [r.extracurricular for r in registrations]
 
-    jadwal_list = []
-    for reg in registrations:
-        schedules = Schedule.query.filter_by(extracurricular_id=reg.extracurricular_id).all()
-        jadwal_list.extend(schedules)
+    jadwal_list = susun_jadwal(registrations)
 
     attendances = Attendance.query.filter_by(student_id=siswa.id).order_by(Attendance.recorded_at.desc()).limit(10).all()
     achievements = Achievement.query.filter_by(student_id=siswa.id).order_by(Achievement.recorded_at.desc()).limit(5).all()
@@ -81,28 +94,25 @@ def daftar_ekskul(ekskul_id):
         return jsonify({"success": False, "message": "Ekskul tidak ditemukan."}), 404
 
     existing = Registration.query.filter_by(student_id=siswa.id, extracurricular_id=ekskul_id).first()
-    if existing:
+    if existing and existing.status != "rejected":
         return jsonify({"success": False, "message": "Anda sudah terdaftar di ekskul ini."}), 400
 
-    current_count = ekskul.current_count("approved")
-    needs_approval = current_count >= ekskul.quota
-
-    status = "pending" if needs_approval else "approved"
-    reg = Registration(
-        student_id=siswa.id,
-        extracurricular_id=ekskul_id,
-        status=status,
-    )
-    db.session.add(reg)
+    penuh = ekskul.current_count("approved") >= ekskul.quota
+    status = "waiting_list" if penuh else "approved"
+    if existing:  # daftar ulang setelah ditolak
+        reg = existing
+        reg.status, reg.registered_at = status, datetime.utcnow()
+        reg.approved_by = reg.approved_at = None
+    else:
+        reg = Registration(student_id=siswa.id, extracurricular_id=ekskul_id, status=status)
+        db.session.add(reg)
     db.session.commit()
 
     audit_log("register_ekskul", "registrations", record_id=reg.id,
               old_values=None, new_values={"student_id": siswa.id, "ekskul_id": ekskul_id, "status": status})
 
-    if needs_approval:
-        return jsonify({"success": True, "message": "Pendaftaran diterima menunggu persetujuan koordinator.", "status": status})
-    else:
-        return jsonify({"success": True, "message": "Berhasil terdaftar di ekskul!", "status": status})
+    pesan = "Kuota penuh. Anda masuk daftar tunggu." if penuh else "Berhasil terdaftar di ekskul!"
+    return jsonify({"success": True, "message": pesan, "status": status})
 
 
 @siswa_bp.route("/ekskul/<int:ekskul_id>/batalkan", methods=["POST"])
@@ -111,7 +121,7 @@ def batalkan_pendaftaran(ekskul_id):
     user = get_current_user()
     siswa = get_siswa_profile(user)
     reg = Registration.query.filter_by(student_id=siswa.id, extracurricular_id=ekskul_id).first()
-    if not reg:
+    if not reg or reg.status == "rejected":
         return jsonify({"success": False, "message": "Pendaftaran tidak ditemukan."}), 404
 
     db.session.delete(reg)
@@ -130,17 +140,7 @@ def jadwal():
     user = get_current_user()
     siswa = get_siswa_profile(user)
     registrations = Registration.query.filter_by(student_id=siswa.id, status="approved").all()
-    jadwal_list = []
-    for reg in registrations:
-        schedules = Schedule.query.filter_by(extracurricular_id=reg.extracurricular_id).all()
-        for s in schedules:
-            jadwal_list.append({
-                "ekskul": reg.extracurricular.name,
-                "day": s.day_of_week,
-                "start": s.start_time.strftime("%H:%M") if s.start_time else "-",
-                "end": s.end_time.strftime("%H:%M") if s.end_time else "-",
-                "location": s.location or "-",
-            })
+    jadwal_list = susun_jadwal(registrations)
     return render_template("jadwal/list.html", user=user, siswa=siswa, jadwal_list=jadwal_list)
 
 

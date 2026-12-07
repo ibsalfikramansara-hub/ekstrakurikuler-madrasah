@@ -26,7 +26,7 @@
         <tbody class="divide-y divide-gray-50">
           {% for log in logs %}
           <tr class="hover:bg-gray-50 transition">
-            <td class="py-3 text-gray-800 text-sm">{{ log.created_at.strftime('%d/%m/%Y %H:%M') if log.created_at else '-' }}</td>
+            <td class="py-3 text-gray-800 text-sm">{{ log.created_at|wib }} WIB</td>
             <td class="py-3 text-gray-800">{{ log.user.username if log.user else 'Sistem' }}</td>
             <td class="py-3 text-gray-800 font-medium">{{ log.action }}</td>
             <td class="py-3 text-gray-800">{{ log.table_name }}</td>

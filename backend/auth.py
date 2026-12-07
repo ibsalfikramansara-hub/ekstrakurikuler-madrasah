@@ -7,8 +7,34 @@ import json
 
 def get_client_ip():
     if request.headers.getlist("X-Forwarded-For"):
-        return request.headers.getlist("X-Forwarded-For")[0]
+        return request.headers.getlist("X-Forwarded-For")[0].split(",")[0].strip()[:45]
     return request.remote_addr
+
+
+SEMUA_ROLE = ["admin", "kepala", "koordinator", "pembina", "wali", "siswa", "orangtua"]
+
+
+def sidik_sandi(user):
+    return user.password_hash[-16:]
+
+
+def boleh_akses_materi(user, material):
+    """Materi hanya untuk pihak yang terkait dengan ekskulnya."""
+    from backend.models import Registration, Student, Kelas, Parent
+    ekskul = material.session.extracurricular
+    if user.role in ("koordinator", "kepala"):
+        return True
+    if user.role == "pembina":
+        return ekskul.supervisor_id == user.id
+    anggota = Student.query.join(Registration, Registration.student_id == Student.id).filter(
+        Registration.extracurricular_id == ekskul.id, Registration.status == "approved")
+    if user.role == "siswa":
+        return anggota.filter(Student.user_id == user.id).first() is not None
+    if user.role == "orangtua":
+        return anggota.join(Parent, Parent.student_id == Student.id).filter(Parent.user_id == user.id).first() is not None
+    if user.role == "wali":
+        return anggota.join(Kelas, Kelas.id == Student.class_id).filter(Kelas.wali_kelas_id == user.id).first() is not None
+    return False
 
 
 def audit_log(action, table_name, record_id=None, old_values=None, new_values=None):

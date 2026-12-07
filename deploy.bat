@@ -26,8 +26,8 @@ echo.
 echo   [1] Jalankan Server Lokal (http://localhost:%PORT%)
 echo   [2] Jalankan Automated Test Suite (Pengujian Sistem Menyeluruh)
 echo   [3] Upload ^& Deploy ke GitHub ^& Vercel (1-Klik Serverless Online)
-echo   [4] Backup / Ekspor Database ke initial_data.json
-echo   [5] Pulihkan / Impor Database dari initial_data.json
+echo   [4] Backup / Ekspor Database ke instance\backup_data.json
+echo   [5] Pulihkan / Impor Database dari instance\backup_data.json
 echo   [6] Online-kan Server Lokal via Cloudflare Tunnel (Tanpa Setup)
 echo   [7] Keluar
 echo.
@@ -137,7 +137,7 @@ echo ===========================================================================
 echo   [2] MENJALANKAN AUTOMATED TEST SUITE
 echo ================================================================================
 echo.
-python -m unittest tests/test_all_features.py -v
+python -m unittest discover -s tests -t . -v
 echo.
 echo ================================================================================
 echo   Pengujian selesai.
@@ -163,7 +163,7 @@ goto MENU
 cls
 echo.
 echo ================================================================================
-echo   [4] EKSPOR DATA KE initial_data.json
+echo   [4] EKSPOR DATA KE instance\backup_data.json
 echo ================================================================================
 echo.
 python backend/backup_data.py export
@@ -179,7 +179,7 @@ goto MENU
 cls
 echo.
 echo ================================================================================
-echo   [5] PULIHKAN DATA DARI initial_data.json
+echo   [5] PULIHKAN DATA DARI instance\backup_data.json
 echo ================================================================================
 echo.
 python backend/backup_data.py import

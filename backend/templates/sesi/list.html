@@ -49,7 +49,7 @@
                 <button type="submit" class="text-red-600 text-sm font-semibold hover:underline" onclick="return confirm('Tutup sesi ini?')">Tutup</button>
               </form>
               {% else %}
-              <span class="text-gray-400 text-sm">Selesai</span>
+              <a href="{{ url_for('pembina.rekap_sesi', session_id=s.id) }}" class="text-teal-600 text-sm font-semibold hover:underline">Lihat Rekap</a>
               {% endif %}
             </td>
           </tr>

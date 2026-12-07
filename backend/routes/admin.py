@@ -1,8 +1,8 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash, jsonify
 from backend.extensions import db
-from backend.models import User, Student, Kelas, Extracurricular, SystemSetting, AuditLog
-from backend.auth import role_required, audit_log, get_current_user
-from werkzeug.security import generate_password_hash
+from backend.models import User, Student, Kelas, Extracurricular, SystemSetting, AuditLog, Parent
+from backend.utils import cek_username, cek_sandi, teks
+from backend.auth import role_required, audit_log, get_current_user, sidik_sandi
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -30,6 +30,42 @@ def dashboard():
                            total_ekskul=total_ekskul)
 
 
+def cek_data_siswa(nis, nisn, name, class_id, kecuali_id=None):
+    if not nis or not name:
+        return "NIS dan nama wajib diisi."
+    lain = Student.query.filter(Student.id != (kecuali_id or 0))
+    if lain.filter(Student.nis == nis).first():
+        return f"NIS {nis} sudah dipakai."
+    if nisn and lain.filter(Student.nisn == nisn).first():
+        return f"NISN {nisn} sudah dipakai."
+    if class_id and not db.session.get(Kelas, class_id):
+        return "Kelas tidak valid."
+    return None
+
+
+def hubungkan(akun, nilai):
+    """Orang tua dihubungkan ke anak lewat NIS; wali kelas lewat nama kelas."""
+    if akun.role == "orangtua":
+        siswa = Student.query.filter_by(nis=nilai).first()
+        if not siswa:
+            return f"Siswa dengan NIS '{nilai}' tidak ditemukan."
+        parent = Parent.query.filter_by(user_id=akun.id).first()
+        if parent:
+            parent.student_id = siswa.id
+        else:
+            db.session.add(Parent(user_id=akun.id, name=akun.username, student_id=siswa.id))
+    elif akun.role == "wali":
+        Kelas.query.filter_by(wali_kelas_id=akun.id).update({"wali_kelas_id": None})
+        kelas = Kelas.query.filter_by(name=nilai).first()
+        if not kelas:
+            kelas = Kelas(name=nilai)
+            db.session.add(kelas)
+        kelas.wali_kelas_id = akun.id
+    else:
+        return "Hanya akun orang tua atau wali kelas yang bisa dihubungkan."
+    return None
+
+
 # =============================================================================
 # Manajemen Data Siswa
 # =============================================================================
@@ -47,15 +83,18 @@ def tambah_siswa():
     kelas_list = Kelas.query.all()
 
     if request.method == "POST":
-        nis = request.form.get("nis")
-        nisn = request.form.get("nisn")
-        name = request.form.get("name")
-        class_id = request.form.get("class_id") or None
-        username = request.form.get("username")
-        password = request.form.get("password", "siswa123")
+        nis = teks(request.form, "nis", 50)
+        nisn = teks(request.form, "nisn", 50) or None
+        name = teks(request.form, "name")
+        class_id = request.form.get("class_id", type=int)
+        username = teks(request.form, "username", 100)
+        password = request.form.get("password", "")
 
-        if User.query.filter_by(username=username).first():
-            flash("Username sudah digunakan.", "error")
+        galat = cek_username(username) or cek_sandi(password) or cek_data_siswa(nis, nisn, name, class_id)
+        if not galat and User.query.filter_by(username=username).first():
+            galat = "Username sudah digunakan."
+        if galat:
+            flash(galat, "error")
             return redirect(url_for("admin.tambah_siswa"))
 
         user_obj = User(username=username, role="siswa", is_active=True)
@@ -85,10 +124,15 @@ def edit_siswa(student_id):
     kelas_list = Kelas.query.all()
 
     if request.method == "POST":
-        siswa.nis = request.form.get("nis")
-        siswa.nisn = request.form.get("nisn")
-        siswa.name = request.form.get("name")
-        siswa.class_id = request.form.get("class_id") or None
+        nis = teks(request.form, "nis", 50)
+        nisn = teks(request.form, "nisn", 50) or None
+        name = teks(request.form, "name")
+        class_id = request.form.get("class_id", type=int)
+        galat = cek_data_siswa(nis, nisn, name, class_id, kecuali_id=siswa.id)
+        if galat:
+            flash(galat, "error")
+            return redirect(url_for("admin.edit_siswa", student_id=siswa.id))
+        siswa.nis, siswa.nisn, siswa.name, siswa.class_id = nis, nisn, name, class_id
         db.session.commit()
 
         audit_log("edit_siswa", "students", record_id=siswa.id,
@@ -145,6 +189,13 @@ def tambah_akun():
         flash("Peran (role) yang dipilih tidak valid.", "error")
         return redirect(url_for("admin.manajemen_akun"))
 
+    galat = cek_username(username) or cek_sandi(password)
+    if not galat and role == "siswa" and Student.query.filter_by(nis=nis or username).first():
+        galat = f"NIS {nis or username} sudah dipakai."
+    if galat:
+        flash(galat, "error")
+        return redirect(url_for("admin.manajemen_akun"))
+
     new_user = User(username=username, role=role, is_active=True)
     new_user.set_password(password)
     db.session.add(new_user)
@@ -155,6 +206,14 @@ def tambah_akun():
         name_val = nama_lengkap if nama_lengkap else username
         student = Student(nis=nis_val, name=name_val, user_id=new_user.id)
         db.session.add(student)
+
+    relasi = teks(request.form, "relasi", 50)
+    if relasi and role in ("orangtua", "wali"):
+        galat = hubungkan(new_user, relasi)
+        if galat:
+            db.session.rollback()
+            flash(galat, "error")
+            return redirect(url_for("admin.manajemen_akun"))
 
     db.session.commit()
     audit_log("tambah_akun", "users", record_id=new_user.id,
@@ -168,15 +227,34 @@ def tambah_akun():
 def reset_password_akun(user_id):
     target = User.query.get_or_404(user_id)
     new_password = request.form.get("new_password", "").strip()
-    if not new_password or len(new_password) < 4:
-        flash("Kata sandi baru minimal 4 karakter.", "error")
+    galat = cek_sandi(new_password)
+    if galat:
+        flash(galat, "error")
         return redirect(url_for("admin.manajemen_akun"))
 
     target.set_password(new_password)
     db.session.commit()
+    if target.id == session.get("user_id"):
+        session["sidik"] = sidik_sandi(target)
     audit_log("reset_password", "users", record_id=target.id,
               old_values=None, new_values={"action": "password_reset"})
     flash(f"Kata sandi untuk akun '{target.username}' berhasil diperbarui.", "success")
+    return redirect(url_for("admin.manajemen_akun"))
+
+
+@admin_bp.route("/akun/<int:user_id>/hubungkan", methods=["POST"])
+@role_required(["admin"])
+def hubungkan_akun(user_id):
+    target = User.query.get_or_404(user_id)
+    nilai = teks(request.form, "relasi", 50)
+    galat = hubungkan(target, nilai) if nilai else "Isian wajib diisi."
+    if galat:
+        db.session.rollback()
+        flash(galat, "error")
+    else:
+        db.session.commit()
+        audit_log("hubungkan_akun", "users", record_id=target.id, new_values={"relasi": nilai})
+        flash(f"Akun '{target.username}' berhasil dihubungkan.", "success")
     return redirect(url_for("admin.manajemen_akun"))
 
 
@@ -222,19 +300,26 @@ def pengaturan():
         for key, value in request.form.items():
             if key.startswith("setting_"):
                 actual_key = key.replace("setting_", "", 1)
+                value = value.strip()[:200]
+                if actual_key not in ("semester", "kategori_capaian") or not value:
+                    continue
                 setting = SystemSetting.query.filter_by(key=actual_key).first()
                 if setting:
                     setting.value = value
                 else:
                     setting = SystemSetting(key=actual_key, value=value)
                     db.session.add(setting)
+        kelas_baru = teks(request.form, "kelas_baru", 50)
+        if kelas_baru and not Kelas.query.filter_by(name=kelas_baru).first():
+            db.session.add(Kelas(name=kelas_baru))
         db.session.commit()
         audit_log("update_pengaturan", "system_settings", record_id=None,
                   old_values=None, new_values={k: v for k, v in request.form.items() if k.startswith("setting_")})
         flash("Pengaturan sistem berhasil disimpan.", "success")
         return redirect(url_for("admin.pengaturan"))
 
-    return render_template("admin/pengaturan.html", user=user, settings=settings_dict)
+    return render_template("admin/pengaturan.html", user=user, settings=settings_dict,
+                           kelas_list=Kelas.query.order_by(Kelas.name).all())
 
 
 # =============================================================================

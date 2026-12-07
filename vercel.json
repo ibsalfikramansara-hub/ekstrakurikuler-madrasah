@@ -17,9 +17,7 @@
     }
   ],
   "env": {
-    "FLASK_ENV": "production",
-    "VERCEL": "1",
-    "SECRET_KEY": "ekskul-madrasah-secret-key-prod-2026"
+    "FLASK_ENV": "production"
   }
 }
 

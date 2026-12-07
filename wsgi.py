@@ -10,25 +10,10 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from backend.app import create_app
-from backend.extensions import db
-from backend.models import User
-from backend.seed import seed_initial_data
-from backend.backup_data import import_from_json
+from backend.bootstrap import init_database
 
 app = create_app()
-
-with app.app_context():
-    try:
-        db.create_all()
-        if not User.query.filter_by(username="admin").first():
-            json_seed = ROOT_DIR / "initial_data.json"
-            if json_seed.exists():
-                import_from_json(str(json_seed), db)
-            else:
-                seed_initial_data(db)
-    except Exception as e:
-        app.logger.warning(f"WSGI startup init check: {e}")
+init_database(app)
 
 if __name__ == "__main__":
     app.run()
-

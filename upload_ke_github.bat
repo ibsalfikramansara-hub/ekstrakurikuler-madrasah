@@ -16,9 +16,9 @@ echo ===========================================================================
 echo.
 
 :: ----------------------------------------------------------------------------
-:: [1/5] Periksa Git di Komputer
+:: [1/4] Periksa Git di Komputer
 :: ----------------------------------------------------------------------------
-echo [1/5] Memeriksa instalasi Git...
+echo [1/4] Memeriksa instalasi Git...
 where git >nul 2>&1
 if errorlevel 1 (
     echo.
@@ -33,10 +33,10 @@ for /f "tokens=*" %%g in ('git --version 2^>^&1') do set GITVER=%%g
 echo [OK] %GITVER% siap digunakan.
 
 :: ----------------------------------------------------------------------------
-:: [2/5] Periksa Inisialisasi Repositori Git Lokal
+:: [2/4] Periksa Inisialisasi Repositori Git Lokal
 :: ----------------------------------------------------------------------------
 echo.
-echo [2/5] Memeriksa repositori Git lokal...
+echo [2/4] Memeriksa repositori Git lokal...
 if not exist ".git" (
     echo [*] Menginisialisasi repositori Git baru...
     git init
@@ -56,10 +56,10 @@ if errorlevel 1 git config user.email "dev@madrasah.local"
 git branch -M main >nul 2>&1
 
 :: ----------------------------------------------------------------------------
-:: [3/5] Periksa Remote GitHub (origin)
+:: [3/4] Periksa Remote GitHub (origin)
 :: ----------------------------------------------------------------------------
 echo.
-echo [3/5] Memeriksa tautan remote GitHub origin...
+echo [3/4] Memeriksa tautan remote GitHub origin...
 git remote get-url origin >nul 2>&1
 if not errorlevel 1 goto REMOTE_SUDAH_ADA
 
@@ -115,22 +115,10 @@ if /i "!GANTI_OPT!"=="y" (
 :REMOTE_SELESAI
 
 :: ----------------------------------------------------------------------------
-:: [4/5] Sinkronisasi Data Seed Terkini
+:: [4/4] Stage, Commit, dan Push ke GitHub
 :: ----------------------------------------------------------------------------
 echo.
-echo [4/5] Memperbarui berkas initial_data.json untuk auto-seeding Vercel...
-python backend/backup_data.py export >nul 2>&1
-if exist "initial_data.json" (
-    echo [OK] initial_data.json siap disertakan.
-) else (
-    echo [*] Melanjutkan dengan data seed bawaan.
-)
-
-:: ----------------------------------------------------------------------------
-:: [5/5] Stage, Commit, dan Push ke GitHub
-:: ----------------------------------------------------------------------------
-echo.
-echo [5/5] Menyiapkan dan mengunggah kode ke GitHub...
+echo [4/4] Menyiapkan dan mengunggah kode ke GitHub...
 git add .
 
 set TIMESTAMP=%date% %time%

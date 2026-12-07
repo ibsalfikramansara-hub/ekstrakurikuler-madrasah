@@ -13,7 +13,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-JSON_FILE = ROOT_DIR / "initial_data.json"
+JSON_FILE = ROOT_DIR / "instance" / "backup_data.json"  # di luar git: berisi data pribadi
 
 from backend.app import create_app
 from backend.extensions import db
@@ -117,6 +117,7 @@ def export_to_json(filepath=None):
                 "description": st.description
             })
 
+        os.makedirs(os.path.dirname(filepath), exist_ok=True)
         with open(filepath, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
 

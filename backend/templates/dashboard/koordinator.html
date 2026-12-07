@@ -169,7 +169,7 @@
         </thead>
         <tbody>
           {% set pending = [] %}
-          {% for reg in registrations if reg.status == 'pending' %}
+          {% for reg in registrations %}
           {% set _ = pending.append(reg) %}
           {% endfor %}
           {% if pending|length > 0 %}

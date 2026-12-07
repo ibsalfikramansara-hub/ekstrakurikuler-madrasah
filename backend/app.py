@@ -3,6 +3,7 @@ Sistem Manajemen Kegiatan Ekstrakurikuler Madrasah
 Aplikasi Flask dengan PostgreSQL, SQLAlchemy, Flask-Login, RBAC, dan Audit Trail.
 """
 
+import io
 import os
 import sys
 from pathlib import Path
@@ -15,18 +16,17 @@ if str(ROOT_DIR) not in sys.path:
 from dotenv import load_dotenv
 load_dotenv()
 
-from flask import Flask, render_template, request, redirect, url_for, session, jsonify, flash, send_from_directory
-from flask_login import LoginManager, login_user, logout_user, login_required, current_user
+from flask import Flask, render_template, request, redirect, url_for, session, jsonify, flash, send_from_directory, send_file
 from flask_migrate import Migrate
 
-from backend.config import active_config
-from backend.extensions import db, login_manager, csrf, cors
+from backend.config import active_config, config_by_name
+from backend.extensions import db, login_manager, csrf
 from backend.models import User, AuditLog
 from backend.auth import (
-    audit_log, role_required, get_current_user,
-    pembina_owns_ekskul, wali_can_access_student, orangtua_can_access_student,
-    require_session_open, get_client_ip
+    role_required, get_current_user, sidik_sandi, boleh_akses_materi, SEMUA_ROLE
 )
+
+from backend.utils import ke_wib
 
 # Import blueprints
 from backend.routes.auth import auth_bp
@@ -42,16 +42,12 @@ from backend.routes.orangtua import orangtua_bp
 def create_app(config_name=None):
     app = Flask(__name__, template_folder="templates", static_folder="static")
 
-    if config_name is None:
-        config_name = os.getenv("FLASK_ENV", "development")
-
-    app.config.from_object(active_config)
+    app.config.from_object(config_by_name.get(config_name, active_config))
 
     # Inisialisasi extensions
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
-    cors.init_app(app)
     migrate = Migrate(app, db)
 
     # Register blueprints
@@ -63,6 +59,25 @@ def create_app(config_name=None):
     app.register_blueprint(admin_bp, url_prefix="/admin")
     app.register_blueprint(kepala_bp, url_prefix="/kepala")
     app.register_blueprint(orangtua_bp, url_prefix="/orangtua")
+
+    app.jinja_env.filters["wib"] = ke_wib
+
+    # Sesi gugur bila akun dinonaktifkan atau kata sandinya diganti
+    @app.before_request
+    def validasi_sesi():
+        if "user_id" in session:
+            user = db.session.get(User, session["user_id"])
+            if not user or not user.is_active or session.get("sidik") != sidik_sandi(user):
+                session.clear()
+
+    @app.after_request
+    def header_keamanan(res):
+        res.headers.setdefault("X-Content-Type-Options", "nosniff")
+        res.headers.setdefault("X-Frame-Options", "DENY")
+        res.headers.setdefault("Referrer-Policy", "same-origin")
+        if "user_id" in session:
+            res.headers["Cache-Control"] = "no-store"
+        return res
 
     # =========================================================================
     # Root route - redirect ke login atau dashboard berdasarkan session
@@ -111,23 +126,37 @@ def create_app(config_name=None):
     # Serve file upload (materi)
     # =========================================================================
     @app.route("/uploads/<path:filename>")
-    @login_required
+    @role_required(SEMUA_ROLE)
     def uploaded_file(filename):
         from backend.models import Material
-        material = Material.query.filter_by(file_path=filename).first()
-        if not material:
-            flash("File tidak ditemukan.", "error")
-            return redirect(url_for("index"))
-        # Cek hak akses: hanya anggota ekskul atau pembina/koordinator
-        # (sederhana: semua user yang login bisa download, bisa diperketat)
+        material = Material.query.filter_by(file_path=filename).first_or_404()
+        if not boleh_akses_materi(get_current_user(), material):
+            return render_template("errors/403.html"), 403
+        if material.file:
+            return send_file(io.BytesIO(material.file.data), as_attachment=True,
+                             download_name=material.file_name or filename)
         return send_from_directory(app.config["UPLOAD_FOLDER"], filename, as_attachment=True)
 
     # =========================================================================
     # Health check
     # =========================================================================
     @app.route("/health")
+    @app.route("/api/health")
     def health():
-        return jsonify({"status": "ok", "service": "ekskul-madrasah"}), 200
+        uri = app.config["SQLALCHEMY_DATABASE_URI"]
+        info = {"status": "ok", "service": "ekskul-madrasah",
+                "database": "postgresql" if uri.startswith("postgresql") else "sqlite",
+                "persisten": not uri.startswith("sqlite:////tmp")}
+        try:
+            info["admin_siap"] = User.query.filter_by(role="admin", is_active=True).first() is not None
+        except Exception:
+            return jsonify({**info, "status": "error"}), 503
+        return jsonify(info), 200
+
+    @app.errorhandler(413)
+    def too_large(error):
+        flash("Berkas terlalu besar. Maksimal 4 MB.", "error")
+        return redirect(request.path)
 
     # =========================================================================
     # Error handlers
@@ -148,13 +177,16 @@ def create_app(config_name=None):
     # Context processor untuk memudahkan template
     @app.context_processor
     def inject_user():
-        from backend.models import Registration, Student, Extracurricular
+        from backend.models import Registration, Student, Extracurricular, SystemSetting
+        semester = SystemSetting.query.filter_by(key="semester").first()
         user = None
         if "user_id" in session:
             user = User.query.get(session["user_id"])
         return dict(
             current_user_obj=user,
             app_name="Ekstrakurikuler Madrasah",
+            semester_aktif=semester.value if semester else "",
+            data_sementara=app.config["SQLALCHEMY_DATABASE_URI"].startswith("sqlite:////tmp"),
             Registration=Registration,
             Student=Student,
             Extracurricular=Extracurricular

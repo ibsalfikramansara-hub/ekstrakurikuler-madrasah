@@ -1,8 +1,10 @@
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash, jsonify
-from flask_login import login_user, logout_user
+from datetime import datetime, timedelta
+from flask import current_app
 from backend.extensions import db
-from backend.models import User
-from backend.auth import audit_log, get_client_ip
+from backend.models import User, Student, LoginAttempt
+from backend.auth import audit_log, get_client_ip, sidik_sandi
+from backend.utils import SANDI_BAWAAN, cek_username, cek_sandi, teks
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -24,13 +26,28 @@ def login():
             flash("Username/NIS, kata sandi, dan role harus diisi.", "error")
             return render_template("login.html")
 
+        kunci = f"{username.lower()[:100]}|{get_client_ip()}"
+        batas = datetime.utcnow() - timedelta(minutes=15)
+        if LoginAttempt.query.filter(LoginAttempt.kunci == kunci, LoginAttempt.created_at > batas).count() >= 5:
+            flash("Terlalu banyak percobaan gagal. Coba lagi dalam 15 menit.", "error")
+            return render_template("login.html"), 429
+
         user = User.query.filter_by(username=username).first()
+        if not user:  # siswa boleh masuk memakai NIS
+            siswa = Student.query.filter_by(nis=username).first()
+            user = siswa.user if siswa else None
 
         if not user or not user.check_password(password):
+            db.session.add(LoginAttempt(kunci=kunci))
+            db.session.commit()
             audit_log("login_failed", "users", record_id=None,
                       old_values=None, new_values={"username": username, "role": role})
             flash("Username/NIS atau kata sandi salah.", "error")
-            return render_template("login.html")
+            return render_template("login.html"), 401
+
+        if current_app.config.get("PRODUCTION") and password.lower() in SANDI_BAWAAN:
+            flash("Kata sandi bawaan sudah tidak berlaku. Minta admin menyetel ulang.", "error")
+            return render_template("login.html"), 401
 
         if user.role != role:
             audit_log("login_role_mismatch", "users", record_id=user.id,
@@ -47,9 +64,10 @@ def login():
         session["user_id"] = user.id
         session["user_role"] = user.role
         session["username"] = user.username
-        session.permanent = True
-        remember = bool(request.form.get("remember"))
-        login_user(user, remember=remember)
+        session["sidik"] = sidik_sandi(user)
+        session.permanent = bool(request.form.get("remember"))
+        LoginAttempt.query.filter_by(kunci=kunci).delete()
+        db.session.commit()
 
         audit_log("login", "users", record_id=user.id,
                   old_values=None, new_values={"role": user.role, "ip": get_client_ip()})
@@ -65,7 +83,6 @@ def logout():
     user_id = session.get("user_id")
     if user_id:
         audit_log("logout", "users", record_id=user_id)
-    logout_user()
     session.clear()
     flash("Anda telah keluar dari sistem.", "info")
     return redirect(url_for("auth.login"))
@@ -75,30 +92,36 @@ def logout():
 def register():
     """Halaman pendaftaran akun baru (untuk siswa baru / calon pendaftar)."""
     if request.method == "POST":
-        username = request.form.get("username", "").strip()
+        username = teks(request.form, "username", 100)
         password = request.form.get("password", "")
         role = request.form.get("role", "siswa")
-        nis = request.form.get("nis", "").strip()
-        name = request.form.get("name", "").strip()
+        nis = teks(request.form, "nis", 50)
+        name = teks(request.form, "name")
 
-        if not username or not password or not name:
-            flash("Semua field wajib harus diisi.", "error")
-            return render_template("auth/register.html")
-
-        if User.query.filter_by(username=username).first():
-            flash("Username sudah digunakan.", "error")
-            return render_template("auth/register.html")
+        galat = None
+        if role not in ("siswa", "orangtua"):
+            galat = "Pendaftaran mandiri hanya untuk siswa dan orang tua."
+        elif not username or not password or not name:
+            galat = "Semua field wajib harus diisi."
+        elif cek_username(username) or cek_sandi(password):
+            galat = cek_username(username) or cek_sandi(password)
+        elif User.query.filter_by(username=username).first():
+            galat = "Username sudah digunakan."
+        elif role == "siswa" and not nis:
+            galat = "NIS wajib diisi untuk siswa."
+        elif role == "siswa" and Student.query.filter_by(nis=nis).first():
+            galat = "NIS sudah terdaftar. Hubungi admin untuk mendapatkan akun."
+        if galat:
+            flash(galat, "error")
+            return render_template("auth/register.html"), 400
 
         user = User(username=username, role=role, is_active=True)
         user.set_password(password)
         db.session.add(user)
         db.session.flush()
 
-        # Jika siswa, buat record student
-        if role == "siswa" and nis:
-            from backend.models import Student
-            student = Student(nis=nis, name=name, user_id=user.id)
-            db.session.add(student)
+        if role == "siswa":
+            db.session.add(Student(nis=nis, name=name, user_id=user.id))
 
         db.session.commit()
         audit_log("register", "users", record_id=user.id,

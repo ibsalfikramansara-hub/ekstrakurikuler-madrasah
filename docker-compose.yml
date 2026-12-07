@@ -8,7 +8,7 @@ services:
     environment:
       POSTGRES_DB: ekskul_madrasah
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: Ketik123
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?setel di .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
@@ -29,8 +29,9 @@ services:
     environment:
       - FLASK_ENV=production
       - FLASK_DEBUG=0
-      - SECRET_KEY=ekskul-madrasah-secret-production-key-2026
-      - DATABASE_URL=postgresql+psycopg2://postgres:Ketik123@db:5432/ekskul_madrasah
+      - SECRET_KEY=${SECRET_KEY:?setel di .env}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      - DATABASE_URL=postgresql+psycopg2://postgres:${POSTGRES_PASSWORD}@db:5432/ekskul_madrasah
       - SESSION_TYPE=filesystem
       - PERMANENT_SESSION_LIFETIME=86400
       - UPLOAD_FOLDER=backend/static/uploads

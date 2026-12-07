@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Rekap Sesi{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+  <a href="{{ url_for('pembina.daftar_sesi', ekskul_id=ekskul.id) }}" class="text-teal-600 text-sm font-semibold"><i class="fa fa-arrow-left"></i> Kembali</a>
+  <div class="bg-white rounded-3xl shadow-elegant p-6 border border-gray-100">
+    <h2 class="text-2xl font-bold text-gray-900">Rekap Sesi</h2>
+    <p class="text-sm text-gray-500">{{ ekskul.name }} • {{ sesi.date.strftime('%d/%m/%Y') }} • {{ sesi.status|upper }}</p>
+    <h3 class="font-bold mt-6 mb-2">Kehadiran</h3>
+    {% for a in attendances %}<p class="text-sm">{{ a.student.name }} ({{ a.student.nis }}): {{ a.status|upper }}</p>{% else %}<p class="text-sm text-gray-500">Belum ada presensi.</p>{% endfor %}
+    <h3 class="font-bold mt-6 mb-2">Materi</h3>
+    {% for m in materials %}<p class="text-sm">{{ m.title }}{% if m.file_path %} • <a class="text-teal-600 underline" href="{{ url_for('uploaded_file', filename=m.file_path) }}">Unduh</a>{% endif %}</p>{% else %}<p class="text-sm text-gray-500">Belum ada materi.</p>{% endfor %}
+    <h3 class="font-bold mt-6 mb-2">Capaian</h3>
+    {% for c in achievements %}<p class="text-sm">{{ c.student.name }}: skor {{ c.score if c.score is not none else '-' }}, level {{ c.level or '-' }}{% if c.notes %} • {{ c.notes }}{% endif %}</p>{% else %}<p class="text-sm text-gray-500">Belum ada capaian.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

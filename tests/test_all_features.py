@@ -15,18 +15,17 @@ from backend.app import create_app
 from backend.extensions import db
 from backend.models import User, Student, Kelas, Extracurricular, Registration, Schedule, Session
 from backend.seed import seed_initial_data
+from backend.auth import sidik_sandi
 
 
 class EkstrakurikulerTestCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        # Config "testing" harus dipilih saat create_app agar database asli tidak tersentuh
         cls.app = create_app("testing")
-        cls.app.config.update({
-            "TESTING": True,
-            "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
-            "WTF_CSRF_ENABLED": False,  # Nonaktifkan CSRF untuk kemudahan pengujian automated HTTP
-            "SECRET_KEY": "test-secret-key"
-        })
+        assert str(cls.app.config["SQLALCHEMY_DATABASE_URI"]) == "sqlite:///:memory:"
+        with cls.app.app_context():
+            assert db.engine.url.database == ":memory:", "Tes tidak boleh memakai database asli"
 
     def setUp(self):
         self.client = self.app.test_client()
@@ -76,7 +75,7 @@ class EkstrakurikulerTestCase(unittest.TestCase):
             "password": "wrongpassword",
             "role": "admin"
         }, follow_redirects=True)
-        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.status_code, 401)
         self.assertIn(b"salah", res.data)
 
     def test_06_failed_login_role_mismatch(self):
@@ -92,6 +91,7 @@ class EkstrakurikulerTestCase(unittest.TestCase):
         with self.client.session_transaction() as sess:
             sess["user_id"] = 1
             sess["user_role"] = "admin"
+            sess["sidik"] = sidik_sandi(db.session.get(User, 1))
         res = self.client.get("/logout", follow_redirects=True)
         self.assertEqual(res.status_code, 200)
         self.assertIn(b"keluar dari sistem", res.data)
@@ -105,6 +105,7 @@ class EkstrakurikulerTestCase(unittest.TestCase):
             sess["user_id"] = user.id
             sess["user_role"] = user.role
             sess["username"] = user.username
+            sess["sidik"] = sidik_sandi(user)
         return user
 
     def test_08_admin_dashboard(self):
@@ -160,6 +161,7 @@ class EkstrakurikulerTestCase(unittest.TestCase):
             sess["user_id"] = new_ortu.id
             sess["user_role"] = "orangtua"
             sess["username"] = "ortu_baru"
+            sess["sidik"] = sidik_sandi(new_ortu)
 
         res_null = self.client.get("/orangtua/dashboard")
         self.assertEqual(res_null.status_code, 200)

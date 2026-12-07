@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, sessio
 from backend.extensions import db
 from backend.models import User, Student, Kelas, Registration, Attendance, Achievement, Extracurricular, Session
 from backend.auth import role_required, audit_log, get_current_user, wali_can_access_student
+from backend.utils import sel_aman
 
 walikelas_bp = Blueprint("walikelas", __name__)
 
@@ -97,12 +98,13 @@ def unduh_laporan():
 
         wb = openpyxl.Workbook()
         ws = wb.active
-        ws.title = f"Kelas {kelas.name if kelas else 'Wali'}"
+        nama_kelas = "".join(c for c in (kelas.name if kelas else "Wali") if c.isalnum() or c in " -_")
+        ws.title = f"Kelas {nama_kelas}"[:31]
 
         # Header
         ws.append(["No", "NIS", "Nama Siswa", "Ekskul Diikuti"])
         for idx, item in enumerate(laporan, 1):
-            ws.append([idx, item["nis"], item["name"], ", ".join(item["ekskul"]) if item["ekskul"] else "-"])
+            ws.append([idx, sel_aman(item["nis"]), sel_aman(item["name"]), sel_aman(", ".join(item["ekskul"])) if item["ekskul"] else "-"])
 
         # Auto width columns
         for col in ws.columns:

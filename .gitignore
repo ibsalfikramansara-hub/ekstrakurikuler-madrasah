@@ -59,6 +59,10 @@ scratch/
 .coverage
 htmlcov/
 
+# Cadangan data (berisi data pribadi)
+initial_data.json
+backup_data*.json
+
 # Vercel & Cloud CLI
 .vercel/
 

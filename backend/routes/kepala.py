@@ -3,6 +3,8 @@ from backend.extensions import db
 from backend.models import User, Extracurricular, Registration, Session, Attendance, Achievement, Student, Kelas
 from backend.auth import role_required, audit_log, get_current_user
 from sqlalchemy import func
+from backend.models import SystemSetting
+from backend.utils import sel_aman
 
 kepala_bp = Blueprint("kepala", __name__)
 
@@ -79,6 +81,8 @@ def laporan():
 
         # Metadata
         ws.append(["LAPORAN EKSTRAKURIKULER MADRASAH"])
+        semester = SystemSetting.query.filter_by(key="semester").first()
+        ws.append(["Semester", sel_aman(semester.value) if semester else "-"])
         ws.append(["Total Ekskul Aktif", total_ekskul])
         ws.append(["Total Siswa Terdaftar", total_terdaftar])
         ws.append(["Total Sesi Kegiatan", total_sesi])
@@ -87,7 +91,7 @@ def laporan():
 
         for idx, ekskul in enumerate(ekskul_list, 1):
             count = ekskul.current_count("approved")
-            ws.append([idx, ekskul.name, count, ekskul.category or "-", ekskul.quota])
+            ws.append([idx, sel_aman(ekskul.name), count, sel_aman(ekskul.category or "-"), ekskul.quota])
 
         for col in ws.columns:
             max_len = max(len(str(cell.value or '')) for cell in col)
